@@ -1,0 +1,2351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA 2K26 | Personal Invitation</title>
+<style>
+  :root {
+    --bg-top: #46265d;
+    --bg-mid: #160d20;
+    --bg-deep: #07050b;
+    --gold-light: #fff1d6;
+    --gold: #f6d5ad;
+    --gold-deep: #d6a46c;
+    --violet-glow: #bd82d6;
+    --violet-soft: #e6cce8;
+    --panel-bg: rgba(25, 14, 36, 0.88);
+    --panel-border: rgba(246, 213, 173, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    padding: 28px 14px 48px;
+    background: radial-gradient(ellipse at top, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+    color: #f9e8d7;
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Ambient Canvas Layers */
+  #bgCanvas, #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #bgCanvas { z-index: 0; }
+  #fxCanvas { z-index: 30; }
+
+  main {
+    width: min(640px, 100%);
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Hero Header */
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 213, 173, 0.35);
+    background: rgba(38, 20, 54, 0.65);
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    backdrop-filter: blur(6px);
+    animation: fadeSlideDown 0.7s ease-out both;
+  }
+
+  h1.brand-title {
+    font-size: clamp(38px, 10vw, 60px);
+    letter-spacing: 4px;
+    margin: 6px 0 8px;
+    background: linear-gradient(120deg, #e7b980 0%, #fff4dc 32%, #f6d5ad 50%, #e1a8f0 74%, #f6d5ad 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(189, 130, 214, 0.55));
+    animation: titleShimmer 5.5s linear infinite, fadeSlideDown 0.8s ease-out both;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: var(--violet-soft);
+    margin: 0 0 14px;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+    animation: fadeSlideDown 0.9s ease-out both;
+  }
+
+  .lead-prompt {
+    color: rgba(249, 232, 215, 0.86);
+    margin: 0 0 18px;
+    font-size: 15px;
+    animation: fadeSlideDown 1s ease-out both;
+  }
+
+  /* Search Form */
+  .search-wrap {
+    position: relative;
+    animation: fadeSlideUp 0.9s ease-out both;
+  }
+
+  form#searchForm {
+    display: flex;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 5px;
+    border-radius: 36px;
+    background: rgba(24, 13, 35, 0.82);
+    border: 1px solid rgba(232, 196, 158, 0.48);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(189, 130, 214, 0.2);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+
+  form#searchForm:focus-within {
+    border-color: var(--gold-light);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 28px rgba(246, 213, 173, 0.38);
+  }
+
+  form#searchForm.shake {
+    animation: shakeX 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    border-color: #f48fb1;
+  }
+
+  #guestName {
+    min-width: 0;
+    flex: 1;
+    padding: 13px 18px;
+    border-radius: 30px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+
+  #guestName::placeholder { color: #c5b0cb; }
+
+  #searchBtn {
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #ffe3be 0%, #f6d5ad 45%, #c18bd6 100%);
+    background-size: 160% 160%;
+    color: #211327;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 0.4px;
+    box-shadow: 0 4px 15px rgba(193, 139, 214, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.3s ease;
+  }
+
+  #searchBtn:hover {
+    transform: translateY(-1px);
+    background-position: 100% 50%;
+    box-shadow: 0 6px 22px rgba(246, 213, 173, 0.45);
+  }
+
+  #searchBtn:active { transform: translateY(1px) scale(0.98); }
+
+  #searchBtn:focus-visible,
+  .action-btn:focus-visible,
+  .admin-link:focus-visible,
+  .btn:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+  }
+
+  #message {
+    min-height: 24px;
+    font-size: 14.5px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    transition: opacity 0.25s ease;
+  }
+  #message.error { color: #f6b3c8; }
+
+  /* Invitation Reveal Wrapper */
+  #invitation {
+    display: none;
+    margin: 18px auto 0;
+    perspective: 1200px;
+  }
+
+  #invitation.is-visible {
+    display: block;
+  }
+
+  /* Luxury Dynamic Card */
+  .card-stage {
+    position: relative;
+    width: min(520px, 100%);
+    margin: 0 auto;
+    transform-style: preserve-3d;
+    animation: cardReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .invite-card {
+    position: relative;
+    border-radius: 20px;
+    padding: 58px 26px 46px;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(210, 150, 240, 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 82% 85%, rgba(165, 92, 220, 0.34) 0%, transparent 48%),
+      radial-gradient(ellipse at center, #221036 0%, #120820 62%, #090411 100%);
+    border: 1.5px solid rgba(246, 213, 173, 0.55);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.72),
+      0 0 42px rgba(168, 102, 214, 0.42),
+      inset 0 0 36px rgba(246, 213, 173, 0.08);
+    overflow: hidden;
+    transition: transform 0.22s ease-out, box-shadow 0.25s ease-out;
+  }
+
+  /* Inner decorative hairline frame */
+  .invite-card::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(246, 213, 173, 0.24);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Diagonal Gold Sheen Sweep */
+  .card-sheen {
+    position: absolute;
+    inset: -40%;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 241, 214, 0.14) 48%,
+      rgba(255, 255, 255, 0.22) 50%,
+      rgba(255, 241, 214, 0.1) 52%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    pointer-events: none;
+    z-index: 5;
+    animation: sheenSweep 2.4s ease-out 0.35s 1 forwards;
+  }
+
+  /* Cursor Spotlight */
+  .card-spotlight {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 35%), rgba(255, 232, 195, 0.12), transparent 70%);
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .invite-card:hover .card-spotlight { opacity: 1; }
+
+  /* Card Decorations */
+  .card-garland {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 110px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .disco-ball {
+    position: absolute;
+    top: -4px;
+    left: 16px;
+    width: 82px;
+    height: 105px;
+    transform-origin: top center;
+    animation: gentleSway 5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .card-tagline-top {
+    position: relative;
+    text-align: right;
+    font-style: italic;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--gold);
+    margin: -18px 4px 18px auto;
+    max-width: 195px;
+    text-shadow: 0 0 10px rgba(246, 213, 173, 0.35);
+    z-index: 3;
+  }
+
+  .butterfly {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 0 10px rgba(198, 128, 255, 0.65));
+  }
+  .butterfly.left {
+    left: 8px;
+    top: 42%;
+    animation: floatLeft 4.8s ease-in-out infinite;
+  }
+  .butterfly.right {
+    right: 8px;
+    top: 47%;
+    animation: floatRight 5.4s ease-in-out infinite;
+  }
+
+  .silk-wave {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.42;
+    z-index: 1;
+  }
+  .silk-wave.left { left: -24px; top: 28%; width: 140px; }
+  .silk-wave.right { right: -24px; top: 34%; width: 140px; transform: scaleX(-1); }
+
+  .card-content {
+    position: relative;
+    z-index: 3;
+  }
+
+  .cordial-text {
+    font-style: italic;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #f3e2d3;
+    margin: 0 auto 8px;
+    max-width: 340px;
+  }
+
+  .bow-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px auto 6px;
+    color: var(--gold);
+    font-size: 14px;
+  }
+  .bow-divider::before,
+  .bow-divider::after {
+    content: "";
+    height: 1px;
+    width: 58px;
+    background: linear-gradient(90deg, transparent, rgba(246, 213, 173, 0.75), transparent);
+  }
+
+  .card-aura {
+    font-size: clamp(46px, 12vw, 66px);
+    font-weight: 700;
+    letter-spacing: 5px;
+    line-height: 1;
+    margin: 4px 0 0;
+    background: linear-gradient(135deg, #e5b27a 0%, #fff4df 30%, #f5cf9f 55%, #d69d63 80%, #fff0d1 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(246, 213, 173, 0.45));
+    animation: titleShimmer 4.8s linear infinite;
+  }
+
+  .card-year {
+    font-style: italic;
+    font-size: clamp(28px, 7.5vw, 38px);
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 0 0 16px rgba(246, 213, 173, 0.55);
+    margin: -2px 0 8px;
+  }
+
+  .card-event-sub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 12.5px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #fff2dc;
+    margin: 4px 0 16px;
+  }
+  .card-event-sub::before,
+  .card-event-sub::after {
+    content: "";
+    flex: 1;
+    max-width: 68px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .esteem-line {
+    font-style: italic;
+    font-size: 14px;
+    color: #ecdbf0;
+    margin: 0 auto 14px;
+    max-width: 340px;
+    line-height: 1.45;
+  }
+
+  /* Personalized Guest Plaque */
+  .guest-plaque-wrap {
+    margin: 14px auto 16px;
+    position: relative;
+  }
+
+  .guest-role-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    background: rgba(189, 130, 214, 0.22);
+    border: 1px solid rgba(246, 213, 173, 0.45);
+    color: var(--gold-light);
+    font-size: 10.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .guest-plaque {
+    display: inline-block;
+    min-width: min(350px, 94%);
+    max-width: 100%;
+    padding: 13px 24px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f9dfbd 0%, #f1c38c 50%, #f8dec0 100%);
+    color: #21102a;
+    border: 2px solid #fff2db;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.45),
+      0 0 22px rgba(246, 213, 173, 0.45);
+    position: relative;
+    animation: plaqueGlow 3.2s ease-in-out infinite alternate;
+  }
+
+  .guest-salutation {
+    display: block;
+    font-style: italic;
+    font-size: 13.5px;
+    color: #4a2359;
+    margin-bottom: 3px;
+  }
+
+  .guest-name-display {
+    display: block;
+    font-size: clamp(20px, 5.2vw, 26px);
+    font-weight: bold;
+    letter-spacing: 0.6px;
+    color: #1c0c24;
+    word-break: break-word;
+  }
+
+  .card-body-copy {
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #f4e4d6;
+    margin: 0 auto 18px;
+    max-width: 390px;
+    white-space: pre-line;
+  }
+
+  .card-body-copy strong {
+    color: var(--gold-light);
+    font-style: normal;
+    letter-spacing: 0.8px;
+  }
+
+  /* Event Details Box */
+  .details-box {
+    margin: 0 auto 18px;
+    max-width: 360px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(15, 7, 25, 0.74);
+    border: 1px solid rgba(246, 213, 173, 0.65);
+    box-shadow: inset 0 0 18px rgba(189, 130, 214, 0.14);
+    text-align: left;
+  }
+
+  .detail-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 14px;
+    border-bottom: 1px dashed rgba(246, 213, 173, 0.22);
+  }
+  .detail-row:last-child { border-bottom: 0; }
+
+  .detail-icon {
+    flex: 0 0 auto;
+    width: 16px;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .detail-label {
+    flex: 0 0 60px;
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .detail-value {
+    flex: 1;
+    color: #fff5e8;
+    font-weight: bold;
+    word-break: break-word;
+  }
+
+  .card-closing {
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #efe0eb;
+    margin: 0 0 10px;
+  }
+
+  .card-signature {
+    font-size: 13.5px;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+
+  .crowd-silhouette {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 64px;
+    pointer-events: none;
+    opacity: 0.45;
+    z-index: 1;
+  }
+
+  /* Card Action Buttons */
+  .card-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    animation: fadeSlideUp 0.6s ease-out 0.3s both;
+  }
+
+  .action-btn {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 213, 173, 0.5);
+    background: rgba(34, 19, 48, 0.85);
+    color: var(--gold-light);
+    font-family: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-1px);
+    background: rgba(65, 36, 92, 0.92);
+    border-color: var(--gold-light);
+  }
+
+  .action-btn.primary {
+    background: linear-gradient(135deg, #f6d9b4, #c18bd6);
+    color: #211327;
+    border-color: transparent;
+    font-weight: bold;
+  }
+
+  /* Footer & Admin Trigger */
+  .page-footer {
+    margin-top: 34px;
+    font-size: 12.5px;
+    color: rgba(203, 183, 208, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .admin-link {
+    background: transparent;
+    border: 1px solid rgba(246, 213, 173, 0.25);
+    color: rgba(246, 213, 173, 0.82);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .admin-link:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    background: rgba(246, 213, 173, 0.1);
+  }
+
+  /* Floating Sound Toggle */
+  .sound-toggle {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    min-height: 38px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 213, 173, 0.42);
+    background: rgba(24, 13, 35, 0.84);
+    backdrop-filter: blur(8px);
+    color: var(--gold-light);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sound-toggle:hover {
+    border-color: var(--gold-light);
+    transform: translateY(-1px);
+  }
+  .sound-toggle.muted {
+    opacity: 0.72;
+    color: var(--violet-soft);
+    border-color: rgba(230, 204, 232, 0.28);
+  }
+
+  /* Modals & Admin Panel */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 4, 12, 0.78);
+    backdrop-filter: blur(8px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.22s ease-out;
+  }
+
+  .modal-box {
+    width: min(760px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #211231 0%, #130a1e 100%);
+    border: 1px solid rgba(246, 213, 173, 0.45);
+    border-radius: 18px;
+    padding: 22px;
+    color: #f9e8d7;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 36px rgba(189, 130, 214, 0.3);
+    text-align: left;
+  }
+
+  .modal-box.narrow {
+    width: min(390px, 100%);
+    text-align: center;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(246, 213, 173, 0.22);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 20px;
+    color: var(--gold);
+  }
+
+  .close-x {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(246, 213, 173, 0.3);
+    color: var(--gold-light);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 213, 173, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--violet-soft);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #f6d9b4, #c18bd6);
+    color: #211327;
+    border-color: transparent;
+    font-weight: bold;
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .field-group label {
+    font-size: 12.5px;
+    color: var(--gold);
+  }
+
+  .admin-input, .admin-textarea, .admin-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(246, 213, 173, 0.35);
+    background: rgba(12, 6, 19, 0.85);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .admin-textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(246, 213, 173, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold-light);
+    font-family: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+
+  .btn.primary {
+    background: linear-gradient(135deg, #f6d9b4, #c18bd6);
+    color: #211327;
+    border-color: transparent;
+    font-weight: bold;
+  }
+
+  .btn.danger {
+    border-color: rgba(244, 143, 177, 0.5);
+    color: #ffb8ce;
+  }
+
+  .btn.small {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .admin-status {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #b9f6ca;
+    min-height: 18px;
+  }
+  .admin-status.err { color: #ffadc6; }
+
+  .guest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    max-height: 310px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .guest-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(246, 213, 173, 0.2);
+  }
+
+  .guest-item-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .guest-item-name {
+    font-weight: bold;
+    color: var(--gold-light);
+    font-size: 14.5px;
+  }
+
+  .guest-item-sub {
+    font-size: 12px;
+    color: var(--violet-soft);
+  }
+
+  .helper-note {
+    font-size: 12.5px;
+    color: rgba(230, 204, 232, 0.8);
+    line-height: 1.5;
+    margin: 6px 0 12px;
+  }
+
+  /* Animations */
+  @keyframes titleShimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 220% 50%; }
+  }
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes shakeX {
+    10%, 90% { transform: translateX(-3px); }
+    20%, 80% { transform: translateX(5px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+  }
+  @keyframes cardReveal {
+    0% {
+      opacity: 0;
+      transform: perspective(1100px) rotateX(16deg) scale(0.88) translateY(28px);
+      filter: blur(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1100px) rotateX(0deg) scale(1) translateY(0);
+      filter: blur(0);
+    }
+  }
+  @keyframes sheenSweep {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(140%); }
+  }
+  @keyframes gentleSway {
+    0%, 100% { transform: rotate(-2.5deg); }
+    50% { transform: rotate(2.5deg); }
+  }
+  @keyframes floatLeft {
+    0%, 100% { transform: translate(0, 0) rotate(-6deg) scale(1); }
+    50% { transform: translate(6px, -10px) rotate(4deg) scale(1.06); }
+  }
+  @keyframes floatRight {
+    0%, 100% { transform: translate(0, 0) rotate(6deg) scale(1); }
+    50% { transform: translate(-6px, -12px) rotate(-4deg) scale(1.06); }
+  }
+  @keyframes plaqueGlow {
+    from { box-shadow: 0 8px 24px rgba(0,0,0,0.45), 0 0 16px rgba(246,213,173,0.35); }
+    to { box-shadow: 0 8px 28px rgba(0,0,0,0.5), 0 0 30px rgba(246,213,173,0.72); }
+  }
+
+  /* Mobile-First Responsive Polish */
+  @media (max-width: 540px) {
+    body {
+      padding: 58px 12px 36px;
+    }
+    form#searchForm {
+      padding: 4px;
+      gap: 6px;
+    }
+    #guestName {
+      padding: 12px 14px;
+      font-size: 16px;
+    }
+    #searchBtn {
+      padding: 12px 16px;
+      font-size: 14px;
+      min-height: 46px;
+      white-space: nowrap;
+    }
+    .invite-card {
+      padding: 52px 16px 38px;
+      border-radius: 18px;
+    }
+    .disco-ball {
+      width: 62px;
+      height: 82px;
+      left: 8px;
+    }
+    .card-tagline-top {
+      font-size: 11.5px;
+      max-width: 170px;
+      margin-top: -14px;
+    }
+    .butterfly {
+      width: 40px;
+      height: 40px;
+    }
+    .guest-plaque {
+      padding: 12px 16px;
+    }
+    .details-box {
+      padding: 12px 14px;
+    }
+    .detail-label {
+      flex: 0 0 54px;
+    }
+    .action-btn, .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+    }
+    .admin-input, .admin-textarea, .admin-select {
+      font-size: 16px;
+    }
+    .modal-box {
+      padding: 16px;
+      max-height: 88dvh;
+      border-radius: 16px;
+    }
+    .page-footer {
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+
+  /* Reduced motion accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Clean Print Mode */
+  @media print {
+    body { background: #fff; padding: 0; }
+    #bgCanvas, #fxCanvas, .sound-toggle, .hero-badge, h1.brand-title, .subtitle, .lead-prompt,
+    .search-wrap, #message, .card-actions, .page-footer, .modal-backdrop {
+      display: none !important;
+    }
+    #invitation { display: block !important; margin: 0; }
+    .invite-card {
+      box-shadow: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<button type="button" class="sound-toggle" id="soundToggleBtn" aria-pressed="true" title="Toggle Sound Effects">🔊 Sound On</button>
+
+<main>
+  <div class="hero-badge">✦ Official Invitation Portal ✦</div>
+  <h1 class="brand-title" id="pageTitle">AURA 2K26</h1>
+  <p class="subtitle" id="pageSubtitle">New Faces • New Dreams • A New Beginning</p>
+  <p class="lead-prompt">Enter your exact invited full name to unlock your personal invitation card.</p>
+
+  <div class="search-wrap">
+    <form id="searchForm" autocomplete="off">
+      <input id="guestName" type="search" placeholder="Enter your exact full name..." aria-label="Search guest name">
+      <button id="searchBtn" type="submit">Unlock Card</button>
+    </form>
+  </div>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <section id="invitation" aria-label="Personal Invitation Card">
+    <div id="cardContainer"></div>
+    <div class="card-actions">
+      <button type="button" class="action-btn primary" id="downloadPngBtn">⬇ Download Card (PNG)</button>
+      <button type="button" class="action-btn" id="shareCardBtn">📤 Share Card</button>
+      <button type="button" class="action-btn" id="printCardBtn">🖨 Print / Save PDF</button>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <span id="footerOrg">Organizing Committee – AURA 2K26</span>
+    <button type="button" class="admin-link" id="openAdminBtn">⚙ Admin Panel</button>
+  </footer>
+</main>
+
+<!-- Admin PIN Modal -->
+<div class="modal-backdrop" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+  <div class="modal-box narrow">
+    <div class="modal-header">
+      <h2 class="modal-title" id="pinModalTitle">Admin Access</h2>
+      <button type="button" class="close-x" id="closePinModal" aria-label="Close">×</button>
+    </div>
+    <form id="pinForm">
+      <div class="field-group" style="text-align:left">
+        <label for="pinInput">Enter Admin Passcode</label>
+        <input type="password" id="pinInput" class="admin-input" placeholder="Passcode..." required>
+      </div>
+      <div class="btn-row" style="justify-content:center">
+        <button type="submit" class="btn primary">Unlock Admin Panel</button>
+      </div>
+      <div id="pinStatus" class="admin-status err"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Panel Modal -->
+<div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="adminModalTitle">⚙ AURA 2K26 Admin Studio</h2>
+      <button type="button" class="close-x" id="closeAdminModal" aria-label="Close">×</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="tab-btn active" data-tab="guestsTab">👥 Guests (<span id="guestCountBadge">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="bulkTab">📋 Bulk Add</button>
+      <button type="button" class="tab-btn" data-tab="eventTab">📅 Event Details</button>
+      <button type="button" class="tab-btn" data-tab="shareTab">🚀 Save &amp; Share</button>
+    </div>
+
+    <!-- Tab 1: Add & Manage Guests -->
+    <div class="tab-pane active" id="guestsTab">
+      <form id="guestForm">
+        <input type="hidden" id="editGuestIndex" value="-1">
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="fGuestName">Exact Guest Name *</label>
+            <input type="text" id="fGuestName" class="admin-input" placeholder="e.g., Soniya Linet Farnandes" required>
+          </div>
+          <div class="field-group">
+            <label for="fSalutationPreset">Salutation Preset</label>
+            <select id="fSalutationPreset" class="admin-select">
+              <option value="Respected Principal Ma’am,">Respected Principal Ma’am,</option>
+              <option value="Honorable Chief Guest,">Honorable Chief Guest,</option>
+              <option value="Respected Sir / Ma’am,">Respected Sir / Ma’am,</option>
+              <option value="Respected Faculty,">Respected Faculty,</option>
+              <option value="Dear Special Guest,">Dear Special Guest,</option>
+              <option value="Welcome,">Welcome,</option>
+              <option value="Dear">Dear</option>
+              <option value="__custom">Custom...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="fSalutation">Salutation Text Shown on Card</label>
+            <input type="text" id="fSalutation" class="admin-input" value="Respected Principal Ma’am," placeholder="e.g., Dear">
+          </div>
+          <div class="field-group">
+            <label for="fRole">Role Badge (Optional)</label>
+            <input type="text" id="fRole" class="admin-input" placeholder="e.g., Chief Guest, VIP, Fresher">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="fCustomMsg">Custom Invitation Message (Optional — leave blank for default AURA 2K26 message)</label>
+          <textarea id="fCustomMsg" class="admin-textarea" placeholder="Leave blank to use the standard Freshers Party invitation message..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn primary" id="saveGuestBtn">+ Add Guest</button>
+          <button type="button" class="btn" id="cancelEditBtn" style="display:none">Cancel Edit</button>
+        </div>
+      </form>
+
+      <div class="field-group" style="margin-top:16px; margin-bottom:6px">
+        <label for="adminFilter">Configured Guests (Exact search required by visitors)</label>
+        <input type="search" id="adminFilter" class="admin-input" placeholder="Filter guest list...">
+      </div>
+      <div class="guest-list" id="adminGuestList"></div>
+    </div>
+
+    <!-- Tab 2: Bulk Add -->
+    <div class="tab-pane" id="bulkTab">
+      <p class="helper-note">
+        Paste multiple names (one per line). Optionally use <code>Name | Salutation | Role</code> format.<br>
+        Example:<br>
+        <code>Rahul Sharma | Dear | Fresher</code><br>
+        <code>Dr. Meera Nair | Honorable Chief Guest, | Chief Guest</code>
+      </p>
+      <div class="field-grid">
+        <div class="field-group">
+          <label for="bulkDefaultSalutation">Default Salutation (when omitted)</label>
+          <input type="text" id="bulkDefaultSalutation" class="admin-input" value="Dear">
+        </div>
+        <div class="field-group">
+          <label for="bulkDefaultRole">Default Role Badge (optional)</label>
+          <input type="text" id="bulkDefaultRole" class="admin-input" placeholder="e.g., Invited Guest">
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="bulkInput">Names List</label>
+        <textarea id="bulkInput" class="admin-textarea" style="min-height:140px" placeholder="Paste guest names here, one per line..."></textarea>
+      </div>
+      <button type="button" class="btn primary" id="bulkAddBtn">+ Add All Names</button>
+    </div>
+
+    <!-- Tab 3: Global Event Details -->
+    <div class="tab-pane" id="eventTab">
+      <form id="eventForm">
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="eTitle">Event Title</label>
+            <input type="text" id="eTitle" class="admin-input" required>
+          </div>
+          <div class="field-group">
+            <label for="eSubTitle">Event Category</label>
+            <input type="text" id="eSubTitle" class="admin-input" required>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="eTagline">Tagline</label>
+          <input type="text" id="eTagline" class="admin-input" required>
+        </div>
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="eDate">Date</label>
+            <input type="text" id="eDate" class="admin-input" placeholder="e.g., 28th November 2026">
+          </div>
+          <div class="field-group">
+            <label for="eTime">Time</label>
+            <input type="text" id="eTime" class="admin-input" placeholder="e.g., 5:00 PM Onwards">
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="eVenue">Venue</label>
+          <input type="text" id="eVenue" class="admin-input" placeholder="e.g., College Main Auditorium">
+        </div>
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="eOrg">Organizer Signature</label>
+            <input type="text" id="eOrg" class="admin-input" required>
+          </div>
+          <div class="field-group">
+            <label for="ePin">Admin Passcode</label>
+            <input type="text" id="ePin" class="admin-input" required>
+          </div>
+        </div>
+        <button type="submit" class="btn primary">Save Event Settings</button>
+      </form>
+    </div>
+
+    <!-- Tab 4: Save & Share -->
+    <div class="tab-pane" id="shareTab">
+      <p class="helper-note">
+        Changes save automatically in this browser. To share your updated guest list with everyone on other phones/computers, download the updated standalone HTML file and send or host that file.
+      </p>
+      <div class="btn-row" style="margin-bottom:16px">
+        <button type="button" class="btn primary" id="downloadHtmlBtn">⬇ Download Shareable HTML (With All Guests)</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="exportJsonBtn">Export JSON Backup</button>
+        <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">
+          Import JSON Backup
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none">
+        </label>
+        <button type="button" class="btn danger" id="resetDataBtn">Reset to Embedded File Data</button>
+      </div>
+    </div>
+
+    <div id="adminStatus" class="admin-status"></div>
+  </div>
+</div>
+
+<!-- Embedded Application Data -->
+<script id="aura-data" type="application/json">
+{
+  "updatedAt": 1700000000000,
+  "adminPin": "aura2026",
+  "event": {
+    "title": "AURA",
+    "year": "2K26",
+    "category": "FRESHERS PARTY",
+    "tagline": "New Faces • New Dreams • A New Beginning",
+    "date": "To Be Announced",
+    "time": "To Be Announced",
+    "venue": "College Main Auditorium",
+    "organizer": "Organizing Committee – AURA 2K26"
+  },
+  "guests": [
+    {
+      "name": "Soniya Linet Farnandes",
+      "salutation": "Respected Principal Ma’am,",
+      "role": "Chief Guest",
+      "message": "We, the students of our college, are delighted to invite you as the Chief Guest for our Freshers Party “AURA 2K26”, a vibrant celebration to welcome our new batch and mark the beginning of a new journey together."
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'aura2k26_admin_data_v1';
+  const SOUND_KEY = 'aura2k26_sound_enabled';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // --- Luxury Web Audio Sound Engine (Zero External Files, Mobile-Ready) ---
+  let audioCtx = null;
+  let soundEnabled = true;
+  try {
+    const savedSound = localStorage.getItem(SOUND_KEY);
+    if (savedSound === 'false') soundEnabled = false;
+  } catch (_) {}
+
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  function syncSoundBtn() {
+    if (!soundToggleBtn) return;
+    soundToggleBtn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Muted';
+    soundToggleBtn.classList.toggle('muted', !soundEnabled);
+    soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+  }
+  syncSoundBtn();
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playNote(ctx, freq, startOffset, duration, type, peakGain, detune) {
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (detune) osc.detune.setValueAtTime(detune, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+
+  function playUnlockSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    // Shimmering champagne-gold arpeggio + warm pad chord
+    const arp = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+    arp.forEach((f, i) => {
+      playNote(ctx, f, i * 0.065, 0.72, 'triangle', 0.085, 0);
+      playNote(ctx, f * 2, i * 0.065 + 0.02, 0.55, 'sine', 0.028, 6);
+    });
+    // Warm resonant base chord
+    [261.63, 392.00, 493.88].forEach((f) => {
+      playNote(ctx, f, 0.04, 1.15, 'sine', 0.045, -4);
+    });
+  }
+
+  function playTapSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    playNote(ctx, 880, 0, 0.06, 'sine', 0.035, 0);
+    playNote(ctx, 1318.5, 0.015, 0.06, 'triangle', 0.02, 0);
+  }
+
+  function playSuccessSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    playNote(ctx, 783.99, 0, 0.18, 'triangle', 0.06, 0);
+    playNote(ctx, 1046.50, 0.09, 0.34, 'sine', 0.075, 0);
+  }
+
+  function playErrorSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    playNote(ctx, 329.63, 0, 0.14, 'sine', 0.055, 0);
+    playNote(ctx, 246.94, 0.11, 0.22, 'sine', 0.05, 0);
+  }
+
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem(SOUND_KEY, String(soundEnabled)); } catch (_) {}
+      syncSoundBtn();
+      if (soundEnabled) playTapSound();
+    });
+  }
+
+  // --- Helpers ---
+  function normalizeName(str) {
+    return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function cloneData(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function readEmbeddedData() {
+    const el = document.getElementById('aura-data');
+    return JSON.parse(el.textContent);
+  }
+
+  function loadState() {
+    const embedded = readEmbeddedData();
+    try {
+      const savedRaw = localStorage.getItem(STORAGE_KEY);
+      if (savedRaw) {
+        const saved = JSON.parse(savedRaw);
+        if (saved && Array.isArray(saved.guests) && (saved.updatedAt || 0) >= (embedded.updatedAt || 0)) {
+          return saved;
+        }
+      }
+    } catch (_) {}
+    return cloneData(embedded);
+  }
+
+  function saveState() {
+    state.updatedAt = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+    syncHeaderText();
+  }
+
+  let state = loadState();
+  let currentGuest = null;
+
+  // --- DOM Refs ---
+  const searchForm = document.getElementById('searchForm');
+  const guestInput = document.getElementById('guestName');
+  const messageEl = document.getElementById('message');
+  const invitationSec = document.getElementById('invitation');
+  const cardContainer = document.getElementById('cardContainer');
+  const pageTitle = document.getElementById('pageTitle');
+  const pageSubtitle = document.getElementById('pageSubtitle');
+  const footerOrg = document.getElementById('footerOrg');
+
+  function syncHeaderText() {
+    const fullTitle = `${state.event.title} ${state.event.year}`.trim();
+    pageTitle.textContent = fullTitle;
+    pageSubtitle.textContent = state.event.tagline;
+    footerOrg.textContent = state.event.organizer;
+    document.title = `${fullTitle} | Personal Invitation`;
+  }
+  syncHeaderText();
+
+  // --- Default Message Builder ---
+  function getGuestMessage(guest) {
+    if (guest.message && guest.message.trim()) {
+      return guest.message.trim();
+    }
+    const fullTitle = `${state.event.title} ${state.event.year}`.trim();
+    return `We are delighted to invite you to our ${state.event.category.toLowerCase()} “${fullTitle}” — a vibrant celebration to welcome our new batch and mark the beginning of a wonderful new journey together.`;
+  }
+
+  // --- Render Dynamic Personalized Card ---
+  function renderCard(guest) {
+    currentGuest = guest;
+    const ev = state.event;
+    const roleHtml = guest.role && guest.role.trim()
+      ? `<div class="guest-role-pill">${escapeHtml(guest.role.trim())}</div>`
+      : '';
+    const salutationHtml = guest.salutation && guest.salutation.trim()
+      ? `<span class="guest-salutation">${escapeHtml(guest.salutation.trim())}</span>`
+      : '';
+    const msgText = getGuestMessage(guest);
+
+    cardContainer.innerHTML = `
+      <div class="card-stage">
+        <article class="invite-card" id="inviteCard">
+          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="card-spotlight" aria-hidden="true"></div>
+
+          <!-- Hanging Fairy Lights SVG -->
+          <svg class="card-garland" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,16 Q130,52 260,18 T520,20" fill="none" stroke="rgba(246,213,173,0.55)" stroke-width="1.3"/>
+            <path d="M0,30 Q170,68 350,24 T520,34" fill="none" stroke="rgba(214,164,108,0.35)" stroke-width="1"/>
+            <g fill="#fff0c8">
+              <circle cx="95" cy="34" r="3"><animate attributeName="opacity" values="0.45;1;0.45" dur="2.2s" repeatCount="indefinite"/></circle>
+              <circle cx="165" cy="41" r="3.5"><animate attributeName="opacity" values="1;0.35;1" dur="2.7s" repeatCount="indefinite"/></circle>
+              <circle cx="235" cy="28" r="2.8"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.9s" repeatCount="indefinite"/></circle>
+              <circle cx="315" cy="24" r="3.5"><animate attributeName="opacity" values="1;0.4;1" dur="2.4s" repeatCount="indefinite"/></circle>
+              <circle cx="395" cy="31" r="3"><animate attributeName="opacity" values="0.4;1;0.4" dur="2.8s" repeatCount="indefinite"/></circle>
+              <circle cx="468" cy="27" r="3.2"><animate attributeName="opacity" values="0.9;0.35;0.9" dur="2.1s" repeatCount="indefinite"/></circle>
+            </g>
+          </svg>
+
+          <!-- Disco Ball SVG -->
+          <svg class="disco-ball" viewBox="0 0 100 125" aria-hidden="true">
+            <line x1="50" y1="0" x2="50" y2="28" stroke="#f6d5ad" stroke-width="2"/>
+            <defs>
+              <radialGradient id="discoGrad" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="35%" stop-color="#f6d5ad"/>
+                <stop offset="72%" stop-color="#8b55b3"/>
+                <stop offset="100%" stop-color="#2c1442"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="68" r="38" fill="url(#discoGrad)" stroke="rgba(255,236,204,0.65)" stroke-width="1.2"/>
+            <g stroke="rgba(26,10,40,0.45)" stroke-width="0.9" fill="none">
+              <ellipse cx="50" cy="68" rx="38" ry="12"/>
+              <ellipse cx="50" cy="68" rx="35" ry="24"/>
+              <ellipse cx="50" cy="68" rx="14" ry="38"/>
+              <ellipse cx="50" cy="68" rx="26" ry="37"/>
+              <line x1="12" y1="68" x2="88" y2="68"/>
+            </g>
+            <circle cx="38" cy="52" r="4" fill="#fff" opacity="0.85"/>
+          </svg>
+
+          <!-- Butterflies -->
+          <svg class="butterfly left" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 32 C18 10, 4 14, 10 30 C14 40, 26 36, 32 32 Z" fill="rgba(201,134,255,0.65)" stroke="#f6d5ad" stroke-width="1"/>
+            <path d="M32 32 C46 10, 60 14, 54 30 C50 40, 38 36, 32 32 Z" fill="rgba(201,134,255,0.65)" stroke="#f6d5ad" stroke-width="1"/>
+            <path d="M32 33 C20 36, 12 52, 24 52 C29 52, 31 42, 32 33 Z" fill="rgba(162,92,226,0.55)" stroke="#f6d5ad" stroke-width="0.9"/>
+            <path d="M32 33 C44 36, 52 52, 40 52 C35 52, 33 42, 32 33 Z" fill="rgba(162,92,226,0.55)" stroke="#f6d5ad" stroke-width="0.9"/>
+          </svg>
+
+          <svg class="butterfly right" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 32 C18 10, 4 14, 10 30 C14 40, 26 36, 32 32 Z" fill="rgba(201,134,255,0.65)" stroke="#f6d5ad" stroke-width="1"/>
+            <path d="M32 32 C46 10, 60 14, 54 30 C50 40, 38 36, 32 32 Z" fill="rgba(201,134,255,0.65)" stroke="#f6d5ad" stroke-width="1"/>
+            <path d="M32 33 C20 36, 12 52, 24 52 C29 52, 31 42, 32 33 Z" fill="rgba(162,92,226,0.55)" stroke="#f6d5ad" stroke-width="0.9"/>
+            <path d="M32 33 C44 36, 52 52, 40 52 C35 52, 33 42, 32 33 Z" fill="rgba(162,92,226,0.55)" stroke="#f6d5ad" stroke-width="0.9"/>
+          </svg>
+
+          <!-- Silk Ribbons -->
+          <svg class="silk-wave left" viewBox="0 0 120 220" aria-hidden="true">
+            <path d="M0,10 C70,40 15,120 95,180 C65,195 30,210 0,215 Z" fill="rgba(181,102,240,0.28)"/>
+          </svg>
+          <svg class="silk-wave right" viewBox="0 0 120 220" aria-hidden="true">
+            <path d="M0,10 C70,40 15,120 95,180 C65,195 30,210 0,215 Z" fill="rgba(181,102,240,0.28)"/>
+          </svg>
+
+          <div class="card-content">
+            <div class="card-tagline-top">
+              ${escapeHtml(ev.tagline)}<br>♡
+            </div>
+
+            <p class="cordial-text">You are cordially invited to grace the<br>most awaited event of the year...</p>
+            <div class="bow-divider" aria-hidden="true">✦</div>
+
+            <div class="card-aura">${escapeHtml(ev.title)}</div>
+            <div class="card-year">${escapeHtml(ev.year)}</div>
+            <div class="card-event-sub">${escapeHtml(ev.category)}</div>
+
+            <p class="esteem-line">Your esteemed presence will make our<br>celebration even more special.</p>
+
+            <div class="guest-plaque-wrap">
+              ${roleHtml}
+              <div>
+                <div class="guest-plaque">
+                  ${salutationHtml}
+                  <span class="guest-name-display">${escapeHtml(guest.name)}</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="card-body-copy">${escapeHtml(msgText)}</p>
+
+            <div class="details-box">
+              <div class="detail-row">
+                <span class="detail-icon">📅</span>
+                <span class="detail-label">Date :</span>
+                <span class="detail-value">${escapeHtml(ev.date || 'To Be Announced')}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-icon">🕒</span>
+                <span class="detail-label">Time :</span>
+                <span class="detail-value">${escapeHtml(ev.time || 'To Be Announced')}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-icon">📍</span>
+                <span class="detail-label">Venue :</span>
+                <span class="detail-value">${escapeHtml(ev.venue || 'To Be Announced')}</span>
+              </div>
+            </div>
+
+            <p class="card-closing">Your presence will be a great honour to us.<br>With warm regards,</p>
+            <div class="card-signature">${escapeHtml(ev.organizer)}</div>
+          </div>
+
+          <!-- Concert / Freshers Crowd Silhouette -->
+          <svg class="crowd-silhouette" viewBox="0 0 520 70" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,70 L0,45 L18,32 L26,46 L42,20 L52,44 L68,26 L80,50 L102,38 L118,52 L145,42 L166,54 L205,46 L245,56 L285,48 L325,54 L360,40 L382,52 L405,28 L418,46 L444,18 L456,42 L478,24 L492,46 L520,35 L520,70 Z" fill="#07020c"/>
+          </svg>
+        </article>
+      </div>
+    `;
+
+    invitationSec.classList.add('is-visible');
+
+    // Interactive 3D tilt & spotlight (desktop pointers only; keeps mobile touch scrolling smooth)
+    if (!prefersReducedMotion && supportsHover) {
+      const card = document.getElementById('inviteCard');
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 7;
+        const ry = (px - 0.5) * 7;
+        card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    }
+  }
+
+  // --- Search Logic (Exact Match) ---
+  searchForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    ensureAudio();
+    const searched = normalizeName(guestInput.value);
+    if (!searched) {
+      invitationSec.classList.remove('is-visible');
+      messageEl.className = 'error';
+      messageEl.textContent = 'Please enter your exact invited full name.';
+      playErrorSound();
+      triggerShake();
+      return;
+    }
+
+    const match = state.guests.find((g) => normalizeName(g.name) === searched);
+    if (match) {
+      messageEl.className = '';
+      messageEl.textContent = `Invitation unlocked for ${match.name} ✨`;
+      renderCard(match);
+      launchCelebration();
+      playUnlockSound();
+      if (window.innerWidth <= 640) {
+        setTimeout(() => invitationSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
+      }
+    } else {
+      currentGuest = null;
+      invitationSec.classList.remove('is-visible');
+      messageEl.className = 'error';
+      messageEl.textContent = 'Name not found. Please enter your exact full invited name.';
+      playErrorSound();
+      triggerShake();
+    }
+  });
+
+  guestInput.addEventListener('input', function () {
+    if (!guestInput.value.trim()) {
+      invitationSec.classList.remove('is-visible');
+      messageEl.textContent = '';
+      messageEl.className = '';
+    }
+  });
+
+  function triggerShake() {
+    searchForm.classList.remove('shake');
+    void searchForm.offsetWidth;
+    searchForm.classList.add('shake');
+  }
+
+  // --- Render Card Canvas Helper (for Mobile-Safe Download & Share) ---
+  function buildCardCanvas(guest) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1560;
+    const ctx = canvas.getContext('2d');
+    const ev = state.event;
+
+    // Background gradient
+    const bg = ctx.createRadialGradient(540, 220, 60, 540, 760, 1100);
+    bg.addColorStop(0, '#46265d');
+    bg.addColorStop(0.52, '#160d20');
+    bg.addColorStop(1, '#08040d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle stars
+    for (let i = 0; i < 95; i++) {
+      const sx = (i * 197 + 43) % 1080;
+      const sy = (i * 313 + 71) % 1560;
+      const sr = (i % 3) + 0.8;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,240,210,0.6)' : 'rgba(210,160,245,0.5)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Outer & inner gold border
+    ctx.strokeStyle = 'rgba(246,213,173,0.75)';
+    ctx.lineWidth = 4;
+    roundRect(ctx, 28, 28, 1024, 1504, 34);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(246,213,173,0.28)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, 48, 48, 984, 1464, 24);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f6d5ad';
+    ctx.font = 'italic 30px Georgia, serif';
+    ctx.fillText(ev.tagline, 540, 130);
+
+    ctx.fillStyle = '#f3e2d3';
+    ctx.font = 'italic 32px Georgia, serif';
+    ctx.fillText('You are cordially invited to grace the', 540, 220);
+    ctx.fillText('most awaited event of the year...', 540, 265);
+
+    // AURA 2K26
+    const goldGrad = ctx.createLinearGradient(250, 320, 830, 440);
+    goldGrad.addColorStop(0, '#e5b27a');
+    goldGrad.addColorStop(0.5, '#fff4df');
+    goldGrad.addColorStop(1, '#d69d63');
+    ctx.fillStyle = goldGrad;
+    ctx.font = 'bold 136px Georgia, serif';
+    ctx.fillText(ev.title, 540, 430);
+
+    ctx.fillStyle = '#f6d5ad';
+    ctx.font = 'italic 76px Georgia, serif';
+    ctx.fillText(ev.year, 540, 520);
+
+    ctx.fillStyle = '#fff2dc';
+    ctx.font = 'bold 28px Georgia, serif';
+    ctx.fillText(`—   ${ev.category}   —`, 540, 588);
+
+    // Role pill
+    let plaqueY = 675;
+    if (guest.role && guest.role.trim()) {
+      ctx.fillStyle = 'rgba(189,130,214,0.28)';
+      roundRect(ctx, 390, 625, 300, 44, 22);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(246,213,173,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fff1d6';
+      ctx.font = 'bold 21px Georgia, serif';
+      ctx.fillText(guest.role.trim().toUpperCase(), 540, 654);
+      plaqueY = 695;
+    }
+
+    // Gold Guest Plaque
+    const plaqueGrad = ctx.createLinearGradient(160, plaqueY, 920, plaqueY + 130);
+    plaqueGrad.addColorStop(0, '#f9dfbd');
+    plaqueGrad.addColorStop(0.5, '#f1c38c');
+    plaqueGrad.addColorStop(1, '#f8dec0');
+    ctx.fillStyle = plaqueGrad;
+    roundRect(ctx, 140, plaqueY, 800, 142, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#fff2db';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    if (guest.salutation && guest.salutation.trim()) {
+      ctx.fillStyle = '#4a2359';
+      ctx.font = 'italic 28px Georgia, serif';
+      ctx.fillText(guest.salutation.trim(), 540, plaqueY + 48);
+    }
+
+    ctx.fillStyle = '#1c0c24';
+    ctx.font = 'bold 44px Georgia, serif';
+    const nameY = guest.salutation && guest.salutation.trim() ? plaqueY + 104 : plaqueY + 84;
+    fitText(ctx, guest.name, 540, nameY, 740, 44);
+
+    // Body copy
+    ctx.fillStyle = '#f4e4d6';
+    ctx.font = 'italic 30px Georgia, serif';
+    const nextY = wrapText(ctx, getGuestMessage(guest), 540, plaqueY + 210, 780, 46);
+
+    // Event details box
+    const boxY = Math.max(nextY + 30, 1080);
+    ctx.fillStyle = 'rgba(15,7,25,0.78)';
+    roundRect(ctx, 180, boxY, 720, 210, 24);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(246,213,173,0.75)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    const rows = [
+      ['Date  :', ev.date || 'To Be Announced'],
+      ['Time  :', ev.time || 'To Be Announced'],
+      ['Venue :', ev.venue || 'To Be Announced']
+    ];
+    rows.forEach((r, idx) => {
+      const ry = boxY + 62 + idx * 60;
+      ctx.fillStyle = '#f6d5ad';
+      ctx.font = 'italic 28px Georgia, serif';
+      ctx.fillText(r[0], 230, ry);
+      ctx.fillStyle = '#fff5e8';
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.fillText(r[1], 360, ry, 500);
+    });
+
+    // Closing
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#efe0eb';
+    ctx.font = 'italic 28px Georgia, serif';
+    ctx.fillText('Your presence will be a great honour to us.', 540, boxY + 275);
+    ctx.fillText('With warm regards,', 540, boxY + 318);
+    ctx.fillStyle = '#f6d5ad';
+    ctx.font = '28px Georgia, serif';
+    ctx.fillText(ev.organizer, 540, boxY + 365);
+
+    return canvas;
+  }
+
+  document.getElementById('downloadPngBtn').addEventListener('click', function () {
+    if (!currentGuest) return;
+    playTapSound();
+    const canvas = buildCardCanvas(currentGuest);
+    const filename = `AURA_2K26_${currentGuest.name.replace(/[^a-z0-9]+/gi, '_')}.png`;
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = filename;
+        a.href = url;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }, 'image/png');
+    } else {
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+  });
+
+  document.getElementById('shareCardBtn').addEventListener('click', async function () {
+    if (!currentGuest) return;
+    playTapSound();
+    const filename = `AURA_2K26_${currentGuest.name.replace(/[^a-z0-9]+/gi, '_')}.png`;
+    const shareTitle = `${state.event.title} ${state.event.year} Invitation`;
+    const shareText = `Personal Invitation for ${currentGuest.name} ✨`;
+    try {
+      const canvas = buildCardCanvas(currentGuest);
+      if (navigator.share && canvas.toBlob) {
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: shareTitle, text: shareText, files: [file] });
+          return;
+        }
+        await navigator.share({ title: shareTitle, text: shareText, url: window.location.href });
+        return;
+      }
+    } catch (_) {}
+    document.getElementById('downloadPngBtn').click();
+  });
+
+  document.getElementById('printCardBtn').addEventListener('click', () => {
+    playTapSound();
+    window.print();
+  });
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function fitText(ctx, text, x, y, maxW, startSize) {
+    let size = startSize;
+    while (size > 24 && ctx.measureText(text).width > maxW) {
+      size -= 2;
+      ctx.font = `bold ${size}px Georgia, serif`;
+    }
+    ctx.fillText(text, x, y);
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    const words = text.split(/\s+/);
+    let line = '';
+    let curY = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, curY);
+        line = words[i];
+        curY += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, curY);
+      curY += lineH;
+    }
+    return curY;
+  }
+
+  // --- Ambient Starfield & Bokeh Background + Confetti Celebration ---
+  const bgCanvas = document.getElementById('bgCanvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let stars = [];
+  let sparkles = [];
+  let fxRunning = false;
+
+  function resizeCanvases() {
+    bgCanvas.width = fxCanvas.width = window.innerWidth;
+    bgCanvas.height = fxCanvas.height = window.innerHeight;
+    initStars();
+  }
+
+  function initStars() {
+    const count = Math.min(85, Math.floor((bgCanvas.width * bgCanvas.height) / 14000));
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * bgCanvas.width,
+      y: Math.random() * bgCanvas.height,
+      r: Math.random() * 1.9 + 0.4,
+      vy: -(Math.random() * 0.22 + 0.05),
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.02 + 0.008,
+      gold: Math.random() > 0.35
+    }));
+  }
+
+  function animateBg() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    for (const s of stars) {
+      s.phase += s.speed;
+      s.y += s.vy;
+      if (s.y < -4) s.y = bgCanvas.height + 4;
+      const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+      bgCtx.fillStyle = s.gold
+        ? `rgba(246, 213, 173, ${alpha.toFixed(2)})`
+        : `rgba(216, 165, 248, ${alpha.toFixed(2)})`;
+      bgCtx.beginPath();
+      bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      bgCtx.fill();
+    }
+    if (!prefersReducedMotion) requestAnimationFrame(animateBg);
+  }
+
+  function launchCelebration() {
+    if (prefersReducedMotion) return;
+    const cx = fxCanvas.width / 2;
+    const cy = Math.min(fxCanvas.height * 0.36, 300);
+    const colors = ['#fff1d6', '#f6d5ad', '#e39ff6', '#bd82d6', '#ffd180'];
+    for (let i = 0; i < 75; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 7 + 2.5;
+      sparkles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2.5,
+        size: Math.random() * 5 + 3,
+        color: colors[i % colors.length],
+        alpha: 1,
+        rot: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 0.2
+      });
+    }
+    if (!fxRunning) {
+      fxRunning = true;
+      requestAnimationFrame(animateFx);
+    }
+  }
+
+  function animateFx() {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    sparkles = sparkles.filter((p) => p.alpha > 0.02);
+    for (const p of sparkles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.vx *= 0.985;
+      p.rot += p.vRot;
+      p.alpha -= 0.014;
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.max(0, p.alpha);
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      fxCtx.restore();
+    }
+    if (sparkles.length > 0) {
+      requestAnimationFrame(animateFx);
+    } else {
+      fxRunning = false;
+    }
+  }
+
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+  animateBg();
+
+  // --- Admin Panel Logic ---
+  const pinModal = document.getElementById('pinModal');
+  const adminModal = document.getElementById('adminModal');
+  const pinForm = document.getElementById('pinForm');
+  const pinInput = document.getElementById('pinInput');
+  const pinStatus = document.getElementById('pinStatus');
+  const adminStatus = document.getElementById('adminStatus');
+
+  let adminUnlocked = false;
+
+  function showAdminStatus(msg, isErr) {
+    adminStatus.textContent = msg;
+    adminStatus.className = isErr ? 'admin-status err' : 'admin-status';
+    if (msg) {
+      clearTimeout(showAdminStatus._t);
+      showAdminStatus._t = setTimeout(() => { adminStatus.textContent = ''; }, 4000);
+    }
+  }
+
+  function openAdminFlow() {
+    if (adminUnlocked) {
+      openAdminPanel();
+    } else {
+      pinInput.value = '';
+      pinStatus.textContent = '';
+      pinModal.classList.add('open');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+  }
+
+  document.getElementById('openAdminBtn').addEventListener('click', openAdminFlow);
+  document.getElementById('closePinModal').addEventListener('click', () => pinModal.classList.remove('open'));
+  document.getElementById('closeAdminModal').addEventListener('click', () => adminModal.classList.remove('open'));
+
+  [pinModal, adminModal].forEach((m) => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m) m.classList.remove('open');
+    });
+  });
+
+  pinForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (pinInput.value === state.adminPin) {
+      adminUnlocked = true;
+      pinModal.classList.remove('open');
+      openAdminPanel();
+    } else {
+      pinStatus.textContent = 'Incorrect passcode. Please try again.';
+    }
+  });
+
+  if (window.location.hash === '#admin') {
+    openAdminFlow();
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Guest Form & List
+  const guestForm = document.getElementById('guestForm');
+  const editGuestIndex = document.getElementById('editGuestIndex');
+  const fGuestName = document.getElementById('fGuestName');
+  const fSalutationPreset = document.getElementById('fSalutationPreset');
+  const fSalutation = document.getElementById('fSalutation');
+  const fRole = document.getElementById('fRole');
+  const fCustomMsg = document.getElementById('fCustomMsg');
+  const saveGuestBtn = document.getElementById('saveGuestBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const adminFilter = document.getElementById('adminFilter');
+  const adminGuestList = document.getElementById('adminGuestList');
+  const guestCountBadge = document.getElementById('guestCountBadge');
+
+  fSalutationPreset.addEventListener('change', () => {
+    if (fSalutationPreset.value !== '__custom') {
+      fSalutation.value = fSalutationPreset.value;
+    } else {
+      fSalutation.focus();
+    }
+  });
+
+  function resetGuestForm() {
+    editGuestIndex.value = '-1';
+    fGuestName.value = '';
+    fSalutationPreset.value = 'Respected Principal Ma’am,';
+    fSalutation.value = 'Respected Principal Ma’am,';
+    fRole.value = '';
+    fCustomMsg.value = '';
+    saveGuestBtn.textContent = '+ Add Guest';
+    cancelEditBtn.style.display = 'none';
+  }
+
+  cancelEditBtn.addEventListener('click', resetGuestForm);
+
+  guestForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rawName = fGuestName.value.trim().replace(/\s+/g, ' ');
+    if (!rawName) return;
+
+    const editIdx = parseInt(editGuestIndex.value, 10);
+    const norm = normalizeName(rawName);
+    const duplicateIdx = state.guests.findIndex((g, idx) => idx !== editIdx && normalizeName(g.name) === norm);
+    if (duplicateIdx !== -1) {
+      showAdminStatus(`"${rawName}" is already in the guest list.`, true);
+      return;
+    }
+
+    const entry = {
+      name: rawName,
+      salutation: fSalutation.value.trim(),
+      role: fRole.value.trim(),
+      message: fCustomMsg.value.trim()
+    };
+
+    if (editIdx >= 0 && editIdx < state.guests.length) {
+      state.guests[editIdx] = entry;
+      showAdminStatus(`Updated invitation for "${rawName}".`);
+    } else {
+      state.guests.push(entry);
+      showAdminStatus(`Added "${rawName}"! Exact search now opens their personalized card.`);
+    }
+
+    saveState();
+    playSuccessSound();
+    resetGuestForm();
+    renderAdminGuestList();
+  });
+
+  function renderAdminGuestList() {
+    guestCountBadge.textContent = state.guests.length;
+    const filter = normalizeName(adminFilter.value);
+    adminGuestList.innerHTML = '';
+
+    const items = state.guests
+      .map((g, idx) => ({ g, idx }))
+      .filter(({ g }) => !filter || normalizeName(g.name).includes(filter) || normalizeName(g.role).includes(filter));
+
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'helper-note';
+      empty.textContent = 'No matching guests found.';
+      adminGuestList.appendChild(empty);
+      return;
+    }
+
+    items.forEach(({ g, idx }) => {
+      const row = document.createElement('div');
+      row.className = 'guest-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'guest-item-meta';
+
+      const nm = document.createElement('div');
+      nm.className = 'guest-item-name';
+      nm.textContent = g.name;
+
+      const sub = document.createElement('div');
+      sub.className = 'guest-item-sub';
+      sub.textContent = [g.salutation, g.role].filter(Boolean).join(' • ') || 'Standard Guest';
+
+      meta.appendChild(nm);
+      meta.appendChild(sub);
+
+      const actions = document.createElement('div');
+      actions.className = 'btn-row';
+
+      const previewBtn = document.createElement('button');
+      previewBtn.type = 'button';
+      previewBtn.className = 'btn small primary';
+      previewBtn.textContent = 'Preview';
+      previewBtn.addEventListener('click', () => {
+        adminModal.classList.remove('open');
+        guestInput.value = g.name;
+        messageEl.className = '';
+        messageEl.textContent = `Previewing invitation for ${g.name} ✨`;
+        renderCard(g);
+        launchCelebration();
+        playUnlockSound();
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn small';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => {
+        editGuestIndex.value = String(idx);
+        fGuestName.value = g.name;
+        fSalutation.value = g.salutation || '';
+        fSalutationPreset.value = Array.from(fSalutationPreset.options).some((o) => o.value === g.salutation)
+          ? g.salutation
+          : '__custom';
+        fRole.value = g.role || '';
+        fCustomMsg.value = g.message || '';
+        saveGuestBtn.textContent = 'Save Changes';
+        cancelEditBtn.style.display = 'inline-block';
+        fGuestName.focus();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn small danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        state.guests.splice(idx, 1);
+        saveState();
+        renderAdminGuestList();
+        showAdminStatus(`Removed "${g.name}".`);
+      });
+
+      actions.appendChild(previewBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(meta);
+      row.appendChild(actions);
+      adminGuestList.appendChild(row);
+    });
+  }
+
+  adminFilter.addEventListener('input', renderAdminGuestList);
+
+  // Bulk Add
+  document.getElementById('bulkAddBtn').addEventListener('click', () => {
+    const raw = document.getElementById('bulkInput').value;
+    const defSal = document.getElementById('bulkDefaultSalutation').value.trim();
+    const defRole = document.getElementById('bulkDefaultRole').value.trim();
+    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) {
+      showAdminStatus('Paste at least one name to bulk add.', true);
+      return;
+    }
+
+    let added = 0;
+    let skipped = 0;
+    lines.forEach((line) => {
+      const parts = line.split('|').map((p) => p.trim());
+      const name = (parts[0] || '').replace(/\s+/g, ' ');
+      if (!name) return;
+      const norm = normalizeName(name);
+      if (state.guests.some((g) => normalizeName(g.name) === norm)) {
+        skipped++;
+        return;
+      }
+      state.guests.push({
+        name,
+        salutation: parts[1] !== undefined ? parts[1] : defSal,
+        role: parts[2] !== undefined ? parts[2] : defRole,
+        message: ''
+      });
+      added++;
+    });
+
+    saveState();
+    playSuccessSound();
+    renderAdminGuestList();
+    document.getElementById('bulkInput').value = '';
+    showAdminStatus(`Bulk add complete: ${added} added${skipped ? `, ${skipped} duplicate(s) skipped` : ''}.`);
+  });
+
+  // Event Details Form
+  const eventForm = document.getElementById('eventForm');
+  function populateEventForm() {
+    document.getElementById('eTitle').value = state.event.title;
+    document.getElementById('eSubTitle').value = state.event.category;
+    document.getElementById('eTagline').value = state.event.tagline;
+    document.getElementById('eDate').value = state.event.date;
+    document.getElementById('eTime').value = state.event.time;
+    document.getElementById('eVenue').value = state.event.venue;
+    document.getElementById('eOrg').value = state.event.organizer;
+    document.getElementById('ePin').value = state.adminPin;
+  }
+
+  eventForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.event.title = document.getElementById('eTitle').value.trim() || 'AURA';
+    state.event.category = document.getElementById('eSubTitle').value.trim() || 'FRESHERS PARTY';
+    state.event.tagline = document.getElementById('eTagline').value.trim() || 'New Faces • New Dreams • A New Beginning';
+    state.event.date = document.getElementById('eDate').value.trim() || 'To Be Announced';
+    state.event.time = document.getElementById('eTime').value.trim() || 'To Be Announced';
+    state.event.venue = document.getElementById('eVenue').value.trim() || 'To Be Announced';
+    state.event.organizer = document.getElementById('eOrg').value.trim() || 'Organizing Committee';
+    state.adminPin = document.getElementById('ePin').value.trim() || 'aura2026';
+    saveState();
+    playSuccessSound();
+    if (currentGuest) renderCard(currentGuest);
+    showAdminStatus('Event settings saved!');
+  });
+
+  function openAdminPanel() {
+    populateEventForm();
+    renderAdminGuestList();
+    adminModal.classList.add('open');
+  }
+
+  // Shareable Standalone HTML Export
+  document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+    const clone = document.documentElement.cloneNode(true);
+
+    // Clean dynamic UI state in the exported clone
+    clone.querySelectorAll('input, textarea').forEach((el) => {
+      if (el.type !== 'hidden') el.removeAttribute('value');
+      if (el.tagName === 'TEXTAREA') el.textContent = '';
+    });
+    const cloneMsg = clone.querySelector('#message');
+    if (cloneMsg) { cloneMsg.textContent = ''; cloneMsg.className = ''; }
+    const cloneInv = clone.querySelector('#invitation');
+    if (cloneInv) cloneInv.classList.remove('is-visible');
+    const cloneCardContainer = clone.querySelector('#cardContainer');
+    if (cloneCardContainer) cloneCardContainer.innerHTML = '';
+    const cloneAdminStatus = clone.querySelector('#adminStatus');
+    if (cloneAdminStatus) cloneAdminStatus.textContent = '';
+    const clonePinStatus = clone.querySelector('#pinStatus');
+    if (clonePinStatus) clonePinStatus.textContent = '';
+
+    clone.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+    const cloneAdminList = clone.querySelector('#adminGuestList');
+    if (cloneAdminList) cloneAdminList.innerHTML = '';
+    const cloneSoundBtn = clone.querySelector('#soundToggleBtn');
+    if (cloneSoundBtn) {
+      cloneSoundBtn.textContent = '🔊 Sound On';
+      cloneSoundBtn.classList.remove('muted');
+      cloneSoundBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    // Embed latest state safely inside #aura-data
+    state.updatedAt = Date.now();
+    const safeJson = JSON.stringify(state, null, 2).replace(/<\/script/gi, '<\\/script');
+    const dataScript = clone.querySelector('#aura-data');
+    if (dataScript) dataScript.textContent = '\n' + safeJson + '\n';
+
+    const htmlOut = '<!doctype html>\n' + clone.outerHTML;
+    const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'aura_2k26_invitation.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showAdminStatus('Downloaded standalone shareable HTML with all guests embedded!');
+  });
+
+  // JSON Export / Import / Reset
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'aura_2k26_guests.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showAdminStatus('JSON backup exported.');
+  });
+
+  document.getElementById('importJsonInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || !Array.isArray(parsed.guests) || !parsed.event) {
+          throw new Error('Invalid format');
+        }
+        state = parsed;
+        saveState();
+        populateEventForm();
+        renderAdminGuestList();
+        showAdminStatus(`Imported ${state.guests.length} guest(s) successfully!`);
+      } catch (_) {
+        showAdminStatus('Invalid JSON backup file.', true);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('resetDataBtn').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state = cloneData(readEmbeddedData());
+    syncHeaderText();
+    populateEventForm();
+    renderAdminGuestList();
+    showAdminStatus('Reset to embedded file data.');
+  });
+})();
+</script>
+</body>
+</html>

@@ -860,6 +860,40 @@
     margin: 6px 0 12px;
   }
 
+  .sync-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    border: 1px solid rgba(255, 193, 120, 0.45);
+    background: rgba(255, 193, 120, 0.1);
+    color: #ffe2b8;
+  }
+  .sync-banner.live {
+    border-color: rgba(129, 236, 180, 0.45);
+    background: rgba(129, 236, 180, 0.1);
+    color: #c8f7dc;
+  }
+
+  .share-section {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(246, 213, 173, 0.2);
+    margin-bottom: 14px;
+  }
+  .share-section h3 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: var(--gold);
+  }
+
   /* Animations */
   @keyframes titleShimmer {
     0% { background-position: 0% 50%; }
@@ -1068,6 +1102,11 @@
       <button type="button" class="close-x" id="closeAdminModal" aria-label="Close">×</button>
     </div>
 
+    <div class="sync-banner" id="syncBanner">
+      <span id="syncBannerText">Checking sync mode...</span>
+      <button type="button" class="btn small" id="goShareTabBtn">Setup Live Sync / Share</button>
+    </div>
+
     <div class="admin-tabs">
       <button type="button" class="tab-btn active" data-tab="guestsTab">👥 Guests (<span id="guestCountBadge">0</span>)</button>
       <button type="button" class="tab-btn" data-tab="bulkTab">📋 Bulk Add</button>
@@ -1162,6 +1201,10 @@
             <input type="text" id="eTitle" class="admin-input" required>
           </div>
           <div class="field-group">
+            <label for="eYear">Event Year</label>
+            <input type="text" id="eYear" class="admin-input" placeholder="e.g., 2K26" required>
+          </div>
+          <div class="field-group">
             <label for="eSubTitle">Event Category</label>
             <input type="text" id="eSubTitle" class="admin-input" required>
           </div>
@@ -1200,19 +1243,78 @@
 
     <!-- Tab 4: Save & Share -->
     <div class="tab-pane" id="shareTab">
-      <p class="helper-note">
-        Changes save automatically in this browser. To share your updated guest list with everyone on other phones/computers, download the updated standalone HTML file and send or host that file.
-      </p>
-      <div class="btn-row" style="margin-bottom:16px">
-        <button type="button" class="btn primary" id="downloadHtmlBtn">⬇ Download Shareable HTML (With All Guests)</button>
+      <div class="share-section">
+        <h3>1. Instant Share Links (Works on Any Mobile — No Setup)</h3>
+        <p class="helper-note" style="margin-bottom:10px">
+          Normal edits save only in this browser. Use <strong>Copy Link</strong> on any guest in the Guests tab for a direct card link, or copy the full portal link below so anyone who opens it gets all added guests.
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="copyPortalLinkBtn">🔗 Copy Live Portal Link (All Guests)</button>
+        </div>
       </div>
-      <div class="btn-row">
-        <button type="button" class="btn" id="exportJsonBtn">Export JSON Backup</button>
-        <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">
-          Import JSON Backup
-          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none">
-        </label>
-        <button type="button" class="btn danger" id="resetDataBtn">Reset to Embedded File Data</button>
+
+      <div class="share-section">
+        <h3>2. Live Cloud Auto-Sync (So Search Works Automatically on Everyone's Phone)</h3>
+        <p class="helper-note" style="margin-bottom:10px">
+          Connect your GitHub Repo (or Firebase/JSON URL) once on your admin phone. Every guest you add will auto-publish to <code>aura-data.json</code> so visitors searching on their own phones find it immediately. Your token stays private on this device only.
+        </p>
+        <div class="field-group">
+          <label for="syncMode">Sync Provider</label>
+          <select id="syncMode" class="admin-select">
+            <option value="github">GitHub Repo (Recommended for GitHub Pages)</option>
+            <option value="cloud">Custom Cloud JSON URL (Firebase RTDB / REST)</option>
+            <option value="none">Local Only (No Cloud Sync)</option>
+          </select>
+        </div>
+        <div id="syncGithubFields">
+          <div class="field-grid">
+            <div class="field-group">
+              <label for="syncGhOwner">GitHub Username / Owner</label>
+              <input type="text" id="syncGhOwner" class="admin-input" placeholder="e.g., Safiq417">
+            </div>
+            <div class="field-group">
+              <label for="syncGhRepo">Repository Name</label>
+              <input type="text" id="syncGhRepo" class="admin-input" placeholder="e.g., Template-Invite-System">
+            </div>
+            <div class="field-group">
+              <label for="syncGhBranch">Branch</label>
+              <input type="text" id="syncGhBranch" class="admin-input" placeholder="main">
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="syncGhToken">GitHub Personal Access Token (Contents: Read &amp; Write — stored only on this phone)</label>
+            <input type="password" id="syncGhToken" class="admin-input" placeholder="github_pat_... or ghp_...">
+          </div>
+        </div>
+        <div id="syncCloudFields" style="display:none">
+          <div class="field-group">
+            <label for="syncCloudUrl">JSON Endpoint URL (GET &amp; PUT, e.g., https://your-app.firebaseio.com/aura.json)</label>
+            <input type="url" id="syncCloudUrl" class="admin-input" placeholder="https://...">
+          </div>
+          <div class="field-group">
+            <label for="syncCloudHeader">Optional Auth Header (e.g., X-Master-Key: ... — stored only on this phone)</label>
+            <input type="password" id="syncCloudHeader" class="admin-input" placeholder="Header-Name: value (optional)">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="saveSyncBtn">💾 Save &amp; Sync Guests Now</button>
+          <button type="button" class="btn" id="pullSyncBtn">🔄 Pull Latest from Cloud</button>
+        </div>
+      </div>
+
+      <div class="share-section">
+        <h3>3. Standalone HTML &amp; JSON Backup</h3>
+        <div class="btn-row" style="margin-bottom:10px">
+          <button type="button" class="btn" id="downloadHtmlBtn">⬇ Download Shareable HTML (With All Guests)</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="exportJsonBtn">Export JSON Backup</button>
+          <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">
+            Import JSON Backup
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none">
+          </label>
+          <button type="button" class="btn danger" id="resetDataBtn">Reset to Embedded File Data</button>
+        </div>
       </div>
     </div>
 
@@ -1225,6 +1327,13 @@
 {
   "updatedAt": 1700000000000,
   "adminPin": "aura2026",
+  "sync": {
+    "mode": "github",
+    "githubOwner": "Safiq417",
+    "githubRepo": "Template-Invite-System",
+    "githubBranch": "main",
+    "cloudUrl": ""
+  },
   "event": {
     "title": "AURA",
     "year": "2K26",
@@ -1249,6 +1358,7 @@
 <script>
 (function () {
   const STORAGE_KEY = 'aura2k26_admin_data_v1';
+  const SECRETS_KEY = 'aura2k26_admin_secrets_v1';
   const SOUND_KEY = 'aura2k26_sound_enabled';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -1344,7 +1454,13 @@
 
   // --- Helpers ---
   function normalizeName(str) {
-    return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return String(str || '')
+      .normalize('NFKC')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/[’‘`]/g, "'")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
   }
 
   function escapeHtml(str) {
@@ -1360,9 +1476,88 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function encodeBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function decodeBase64Utf8(b64) {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function encodeSharePayload(obj) {
+    return encodeBase64Utf8(JSON.stringify(obj))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+  }
+
+  function decodeSharePayload(token) {
+    const b64 = String(token || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    return JSON.parse(decodeBase64Utf8(b64 + pad));
+  }
+
+  function loadSecrets() {
+    try {
+      const raw = localStorage.getItem(SECRETS_KEY);
+      if (raw) return JSON.parse(raw) || {};
+    } catch (_) {}
+    return {};
+  }
+
+  function saveSecrets(next) {
+    secrets = Object.assign({}, secrets, next);
+    try {
+      localStorage.setItem(SECRETS_KEY, JSON.stringify(secrets));
+    } catch (_) {}
+  }
+
+  let secrets = loadSecrets();
+
   function readEmbeddedData() {
     const el = document.getElementById('aura-data');
     return JSON.parse(el.textContent);
+  }
+
+  function ensureSyncShape(data, embedded) {
+    const embSync = (embedded && embedded.sync) || {};
+    const curSync = (data && data.sync) || {};
+    let autoOwner = curSync.githubOwner || embSync.githubOwner || '';
+    let autoRepo = curSync.githubRepo || embSync.githubRepo || '';
+    if ((!autoOwner || !autoRepo) && /\.github\.io$/i.test(window.location.hostname)) {
+      const hostOwner = window.location.hostname.split('.')[0];
+      const segs = window.location.pathname.split('/').filter(Boolean);
+      if (hostOwner && segs.length) {
+        autoOwner = autoOwner || hostOwner;
+        autoRepo = autoRepo || segs[0];
+      }
+    }
+    data.sync = {
+      mode: curSync.mode || embSync.mode || 'none',
+      githubOwner: autoOwner,
+      githubRepo: autoRepo,
+      githubBranch: curSync.githubBranch || embSync.githubBranch || 'main',
+      cloudUrl: curSync.cloudUrl || embSync.cloudUrl || ''
+    };
+    data.event = Object.assign({
+      title: 'AURA',
+      year: '2K26',
+      category: 'FRESHERS PARTY',
+      tagline: 'New Faces • New Dreams • A New Beginning',
+      date: 'To Be Announced',
+      time: 'To Be Announced',
+      venue: 'College Main Auditorium',
+      organizer: 'Organizing Committee – AURA 2K26'
+    }, data.event || {});
+    if (!data.adminPin) data.adminPin = (embedded && embedded.adminPin) || 'aura2026';
+    if (!Array.isArray(data.guests)) data.guests = [];
+    return data;
   }
 
   function loadState() {
@@ -1372,11 +1567,11 @@
       if (savedRaw) {
         const saved = JSON.parse(savedRaw);
         if (saved && Array.isArray(saved.guests) && (saved.updatedAt || 0) >= (embedded.updatedAt || 0)) {
-          return saved;
+          return ensureSyncShape(saved, embedded);
         }
       }
     } catch (_) {}
-    return cloneData(embedded);
+    return ensureSyncShape(cloneData(embedded), embedded);
   }
 
   function saveState() {
@@ -1389,6 +1584,191 @@
 
   let state = loadState();
   let currentGuest = null;
+  let lastSyncAt = 0;
+  let activeSyncPromise = null;
+
+  function buildPublicPayload() {
+    return {
+      updatedAt: state.updatedAt || Date.now(),
+      sync: state.sync,
+      event: state.event,
+      guests: state.guests
+    };
+  }
+
+  function hasLivePushConfig() {
+    if (state.sync.mode === 'github') {
+      return Boolean(state.sync.githubOwner && state.sync.githubRepo && secrets.githubToken);
+    }
+    if (state.sync.mode === 'cloud') {
+      return Boolean(state.sync.cloudUrl);
+    }
+    return false;
+  }
+
+  function applyRemoteSnapshot(remote) {
+    if (!remote || !Array.isArray(remote.guests) || !remote.event) return false;
+    if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+      const preservedPin = state.adminPin;
+      state = ensureSyncShape({
+        updatedAt: remote.updatedAt,
+        adminPin: preservedPin,
+        sync: remote.sync || state.sync,
+        event: remote.event,
+        guests: remote.guests
+      }, readEmbeddedData());
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+      syncHeaderText();
+      return true;
+    }
+    return false;
+  }
+
+  async function fetchGithubDataJson(owner, repo, branch) {
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/aura-data.json?ref=${encodeURIComponent(branch || 'main')}&_=${Date.now()}`;
+    const res = await fetch(apiUrl, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    const meta = await res.json();
+    if (!meta || !meta.content) throw new Error('Missing file content');
+    return JSON.parse(decodeBase64Utf8(meta.content));
+  }
+
+  async function syncFromRemote() {
+    if (activeSyncPromise) return activeSyncPromise;
+    activeSyncPromise = (async () => {
+      let updated = false;
+      const isFileProto = window.location.protocol === 'file:';
+      const tryUrls = [];
+
+      if (state.sync.mode === 'github' && state.sync.githubOwner && state.sync.githubRepo) {
+        try {
+          const ghData = await fetchGithubDataJson(state.sync.githubOwner, state.sync.githubRepo, state.sync.githubBranch);
+          if (applyRemoteSnapshot(ghData)) updated = true;
+          lastSyncAt = Date.now();
+          return updated;
+        } catch (_) {}
+      }
+
+      if (state.sync.mode === 'cloud' && state.sync.cloudUrl) {
+        const sep = state.sync.cloudUrl.includes('?') ? '&' : '?';
+        tryUrls.push(`${state.sync.cloudUrl}${sep}t=${Date.now()}`);
+      }
+
+      if (!isFileProto) {
+        tryUrls.push(`./aura-data.json?t=${Date.now()}`);
+      }
+
+      for (const url of tryUrls) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (applyRemoteSnapshot(data)) updated = true;
+          lastSyncAt = Date.now();
+          break;
+        } catch (_) {}
+      }
+      return updated;
+    })().finally(() => {
+      activeSyncPromise = null;
+    });
+    return activeSyncPromise;
+  }
+
+  async function pushToRemote() {
+    state.updatedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    const payloadStr = JSON.stringify(buildPublicPayload(), null, 2);
+
+    if (state.sync.mode === 'github') {
+      const owner = (state.sync.githubOwner || '').trim();
+      const repo = (state.sync.githubRepo || '').trim();
+      const branch = (state.sync.githubBranch || 'main').trim() || 'main';
+      const token = (secrets.githubToken || '').trim();
+      if (!owner || !repo || !token) {
+        return { ok: false, error: 'GitHub owner, repo, or token missing.' };
+      }
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/aura-data.json`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      let sha;
+      try {
+        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, { headers, cache: 'no-store' });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing && existing.sha;
+        } else if (getRes.status !== 404) {
+          const errBody = await getRes.json().catch(() => ({}));
+          return { ok: false, error: errBody.message || `GitHub read error (${getRes.status})` };
+        }
+      } catch (err) {
+        return { ok: false, error: err.message || 'Network error reading GitHub' };
+      }
+
+      try {
+        const putRes = await fetch(apiBase, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Update AURA ${state.event.year} guest list (${state.guests.length} guests)`,
+            content: encodeBase64Utf8(payloadStr),
+            branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+        if (!putRes.ok) {
+          const errBody = await putRes.json().catch(() => ({}));
+          return { ok: false, error: errBody.message || `GitHub write error (${putRes.status})` };
+        }
+        lastSyncAt = Date.now();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Network error writing to GitHub' };
+      }
+    }
+
+    if (state.sync.mode === 'cloud') {
+      const url = (state.sync.cloudUrl || '').trim();
+      if (!url) return { ok: false, error: 'Cloud JSON URL missing.' };
+      const headers = { 'Content-Type': 'application/json' };
+      if (secrets.cloudHeader && secrets.cloudHeader.includes(':')) {
+        const idx = secrets.cloudHeader.indexOf(':');
+        const hName = secrets.cloudHeader.slice(0, idx).trim();
+        const hVal = secrets.cloudHeader.slice(idx + 1).trim();
+        if (hName) headers[hName] = hVal;
+      }
+      try {
+        const putRes = await fetch(url, { method: 'PUT', headers, body: payloadStr });
+        if (!putRes.ok) return { ok: false, error: `Cloud HTTP ${putRes.status}` };
+        lastSyncAt = Date.now();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || 'Network error pushing to Cloud URL' };
+      }
+    }
+
+    return { ok: false, error: 'Live Sync is set to Local Only.' };
+  }
+
+  function mergeGuestIfMissing(guest) {
+    if (!guest || !guest.name) return null;
+    const norm = normalizeName(guest.name);
+    const existing = state.guests.find((g) => normalizeName(g.name) === norm);
+    if (existing) return existing;
+    const clean = {
+      name: String(guest.name).trim().replace(/\s+/g, ' '),
+      salutation: String(guest.salutation || ''),
+      role: String(guest.role || ''),
+      message: String(guest.message || '')
+    };
+    state.guests.push(clean);
+    return clean;
+  }
 
   // --- DOM Refs ---
   const searchForm = document.getElementById('searchForm');
@@ -1572,8 +1952,63 @@
     }
   }
 
-  // --- Search Logic (Exact Match) ---
-  searchForm.addEventListener('submit', function (event) {
+  // --- Search Logic (Exact Match + Live Remote Check) ---
+  function getShareBaseUrl() {
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  function applyUrlSharePayload() {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const rawHash = window.location.hash || '';
+      const hashParams = rawHash.startsWith('#') && rawHash.includes('=')
+        ? new URLSearchParams(rawHash.slice(1))
+        : new URLSearchParams();
+
+      const portalTok = searchParams.get('portal') || hashParams.get('portal');
+      if (portalTok) {
+        const portal = decodeSharePayload(portalTok);
+        if (portal && Array.isArray(portal.guests) && portal.event) {
+          if ((portal.updatedAt || 0) >= (state.updatedAt || 0)) {
+            const preservedPin = state.adminPin;
+            state = ensureSyncShape({
+              updatedAt: portal.updatedAt || Date.now(),
+              adminPin: preservedPin,
+              sync: portal.sync || state.sync,
+              event: portal.event,
+              guests: portal.guests
+            }, readEmbeddedData());
+          } else {
+            portal.guests.forEach((g) => mergeGuestIfMissing(g));
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          syncHeaderText();
+        }
+      }
+
+      const inviteTok = searchParams.get('invite') || hashParams.get('invite');
+      if (inviteTok) {
+        const inv = decodeSharePayload(inviteTok);
+        if (inv && inv.guest && inv.guest.name) {
+          if (inv.event) {
+            state.event = Object.assign({}, state.event, inv.event);
+            syncHeaderText();
+          }
+          const guestObj = mergeGuestIfMissing(inv.guest) || inv.guest;
+          guestInput.value = guestObj.name;
+          messageEl.className = '';
+          messageEl.textContent = `Invitation unlocked for ${guestObj.name} ✨`;
+          renderCard(guestObj);
+          launchCelebration();
+        }
+      }
+    } catch (_) {}
+  }
+
+  applyUrlSharePayload();
+  const initialSyncPromise = syncFromRemote();
+
+  searchForm.addEventListener('submit', async function (event) {
     event.preventDefault();
     ensureAudio();
     const searched = normalizeName(guestInput.value);
@@ -1586,7 +2021,28 @@
       return;
     }
 
-    const match = state.guests.find((g) => normalizeName(g.name) === searched);
+    let match = state.guests.find((g) => normalizeName(g.name) === searched);
+    if (!match) {
+      messageEl.className = '';
+      messageEl.textContent = 'Checking invitation list...';
+      try {
+        await Promise.race([
+          initialSyncPromise,
+          new Promise((res) => setTimeout(res, 3000))
+        ]);
+      } catch (_) {}
+      match = state.guests.find((g) => normalizeName(g.name) === searched);
+      if (!match && navigator.onLine !== false && (Date.now() - lastSyncAt > 4000)) {
+        try {
+          await Promise.race([
+            syncFromRemote(),
+            new Promise((res) => setTimeout(res, 3000))
+          ]);
+        } catch (_) {}
+        match = state.guests.find((g) => normalizeName(g.name) === searched);
+      }
+    }
+
     if (match) {
       messageEl.className = '';
       messageEl.textContent = `Invitation unlocked for ${match.name} ✨`;
@@ -1621,15 +2077,48 @@
   }
 
   // --- Render Card Canvas Helper (for Mobile-Safe Download & Share) ---
+  function getWrappedLines(ctx, text, maxW) {
+    const paragraphs = String(text || '').split(/\r?\n/);
+    const lines = [];
+    for (const para of paragraphs) {
+      const trimmed = para.trim();
+      if (!trimmed) {
+        lines.push('');
+        continue;
+      }
+      const words = trimmed.split(/\s+/);
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+    }
+    return lines;
+  }
+
   function buildCardCanvas(guest) {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
-    canvas.height = 1560;
     const ctx = canvas.getContext('2d');
     const ev = state.event;
 
+    const hasRole = Boolean(guest.role && guest.role.trim());
+    const plaqueY = hasRole ? 695 : 675;
+    const msgStartY = plaqueY + 210;
+    ctx.font = 'italic 30px Georgia, serif';
+    const msgLines = getWrappedLines(ctx, getGuestMessage(guest), 780);
+    const nextY = msgStartY + msgLines.length * 46;
+    const boxY = Math.max(nextY + 30, 1080);
+    canvas.height = Math.max(1560, boxY + 430);
+
     // Background gradient
-    const bg = ctx.createRadialGradient(540, 220, 60, 540, 760, 1100);
+    const bg = ctx.createRadialGradient(540, 220, 60, 540, canvas.height * 0.48, canvas.height * 0.72);
     bg.addColorStop(0, '#46265d');
     bg.addColorStop(0.52, '#160d20');
     bg.addColorStop(1, '#08040d');
@@ -1639,7 +2128,7 @@
     // Subtle stars
     for (let i = 0; i < 95; i++) {
       const sx = (i * 197 + 43) % 1080;
-      const sy = (i * 313 + 71) % 1560;
+      const sy = (i * 313 + 71) % canvas.height;
       const sr = (i % 3) + 0.8;
       ctx.fillStyle = i % 2 === 0 ? 'rgba(255,240,210,0.6)' : 'rgba(210,160,245,0.5)';
       ctx.beginPath();
@@ -1650,17 +2139,17 @@
     // Outer & inner gold border
     ctx.strokeStyle = 'rgba(246,213,173,0.75)';
     ctx.lineWidth = 4;
-    roundRect(ctx, 28, 28, 1024, 1504, 34);
+    roundRect(ctx, 28, 28, 1024, canvas.height - 56, 34);
     ctx.stroke();
     ctx.strokeStyle = 'rgba(246,213,173,0.28)';
     ctx.lineWidth = 2;
-    roundRect(ctx, 48, 48, 984, 1464, 24);
+    roundRect(ctx, 48, 48, 984, canvas.height - 96, 24);
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f6d5ad';
     ctx.font = 'italic 30px Georgia, serif';
-    ctx.fillText(ev.tagline, 540, 130);
+    ctx.fillText(ev.tagline, 540, 130, 920);
 
     ctx.fillStyle = '#f3e2d3';
     ctx.font = 'italic 32px Georgia, serif';
@@ -1674,29 +2163,29 @@
     goldGrad.addColorStop(1, '#d69d63');
     ctx.fillStyle = goldGrad;
     ctx.font = 'bold 136px Georgia, serif';
-    ctx.fillText(ev.title, 540, 430);
+    ctx.fillText(ev.title, 540, 430, 900);
 
     ctx.fillStyle = '#f6d5ad';
     ctx.font = 'italic 76px Georgia, serif';
-    ctx.fillText(ev.year, 540, 520);
+    ctx.fillText(ev.year, 540, 520, 900);
 
     ctx.fillStyle = '#fff2dc';
     ctx.font = 'bold 28px Georgia, serif';
-    ctx.fillText(`—   ${ev.category}   —`, 540, 588);
+    ctx.fillText(`—   ${ev.category}   —`, 540, 588, 900);
 
     // Role pill
-    let plaqueY = 675;
-    if (guest.role && guest.role.trim()) {
+    if (hasRole) {
+      const roleText = guest.role.trim().toUpperCase();
+      ctx.font = 'bold 21px Georgia, serif';
+      const pillW = Math.min(820, Math.max(300, ctx.measureText(roleText).width + 80));
       ctx.fillStyle = 'rgba(189,130,214,0.28)';
-      roundRect(ctx, 390, 625, 300, 44, 22);
+      roundRect(ctx, (1080 - pillW) / 2, 625, pillW, 44, 22);
       ctx.fill();
       ctx.strokeStyle = 'rgba(246,213,173,0.55)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.fillStyle = '#fff1d6';
-      ctx.font = 'bold 21px Georgia, serif';
-      ctx.fillText(guest.role.trim().toUpperCase(), 540, 654);
-      plaqueY = 695;
+      ctx.fillText(roleText, 540, 654, pillW - 32);
     }
 
     // Gold Guest Plaque
@@ -1714,7 +2203,7 @@
     if (guest.salutation && guest.salutation.trim()) {
       ctx.fillStyle = '#4a2359';
       ctx.font = 'italic 28px Georgia, serif';
-      ctx.fillText(guest.salutation.trim(), 540, plaqueY + 48);
+      ctx.fillText(guest.salutation.trim(), 540, plaqueY + 48, 740);
     }
 
     ctx.fillStyle = '#1c0c24';
@@ -1725,10 +2214,11 @@
     // Body copy
     ctx.fillStyle = '#f4e4d6';
     ctx.font = 'italic 30px Georgia, serif';
-    const nextY = wrapText(ctx, getGuestMessage(guest), 540, plaqueY + 210, 780, 46);
+    msgLines.forEach((ln, idx) => {
+      if (ln) ctx.fillText(ln, 540, msgStartY + idx * 46);
+    });
 
     // Event details box
-    const boxY = Math.max(nextY + 30, 1080);
     ctx.fillStyle = 'rgba(15,7,25,0.78)';
     roundRect(ctx, 180, boxY, 720, 210, 24);
     ctx.fill();
@@ -1760,16 +2250,22 @@
     ctx.fillText('With warm regards,', 540, boxY + 318);
     ctx.fillStyle = '#f6d5ad';
     ctx.font = '28px Georgia, serif';
-    ctx.fillText(ev.organizer, 540, boxY + 365);
+    ctx.fillText(ev.organizer, 540, boxY + 365, 900);
 
     return canvas;
+  }
+
+  function getPngFilename(guest) {
+    const prefix = `${state.event.title}_${state.event.year}`.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'AURA_2K26';
+    const guestSlug = guest.name.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'Guest';
+    return `${prefix}_${guestSlug}.png`;
   }
 
   document.getElementById('downloadPngBtn').addEventListener('click', function () {
     if (!currentGuest) return;
     playTapSound();
     const canvas = buildCardCanvas(currentGuest);
-    const filename = `AURA_2K26_${currentGuest.name.replace(/[^a-z0-9]+/gi, '_')}.png`;
+    const filename = getPngFilename(currentGuest);
     if (canvas.toBlob) {
       canvas.toBlob((blob) => {
         if (!blob) return;
@@ -1791,7 +2287,7 @@
   document.getElementById('shareCardBtn').addEventListener('click', async function () {
     if (!currentGuest) return;
     playTapSound();
-    const filename = `AURA_2K26_${currentGuest.name.replace(/[^a-z0-9]+/gi, '_')}.png`;
+    const filename = getPngFilename(currentGuest);
     const shareTitle = `${state.event.title} ${state.event.year} Invitation`;
     const shareText = `Personal Invitation for ${currentGuest.name} ✨`;
     try {
@@ -1832,27 +2328,6 @@
       ctx.font = `bold ${size}px Georgia, serif`;
     }
     ctx.fillText(text, x, y);
-  }
-
-  function wrapText(ctx, text, x, y, maxW, lineH) {
-    const words = text.split(/\s+/);
-    let line = '';
-    let curY = y;
-    for (let i = 0; i < words.length; i++) {
-      const test = line ? line + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxW && line) {
-        ctx.fillText(line, x, curY);
-        line = words[i];
-        curY += lineH;
-      } else {
-        line = test;
-      }
-    }
-    if (line) {
-      ctx.fillText(line, x, curY);
-      curY += lineH;
-    }
-    return curY;
   }
 
   // --- Ambient Starfield & Bokeh Background + Confetti Celebration ---
@@ -1962,6 +2437,8 @@
   const pinInput = document.getElementById('pinInput');
   const pinStatus = document.getElementById('pinStatus');
   const adminStatus = document.getElementById('adminStatus');
+  const syncBanner = document.getElementById('syncBanner');
+  const syncBannerText = document.getElementById('syncBannerText');
 
   let adminUnlocked = false;
 
@@ -1970,7 +2447,66 @@
     adminStatus.className = isErr ? 'admin-status err' : 'admin-status';
     if (msg) {
       clearTimeout(showAdminStatus._t);
-      showAdminStatus._t = setTimeout(() => { adminStatus.textContent = ''; }, 4000);
+      showAdminStatus._t = setTimeout(() => { adminStatus.textContent = ''; }, 5000);
+    }
+  }
+
+  function updateSyncBanner() {
+    if (!syncBanner || !syncBannerText) return;
+    if (hasLivePushConfig()) {
+      syncBanner.classList.add('live');
+      const target = state.sync.mode === 'github'
+        ? `GitHub (${state.sync.githubOwner}/${state.sync.githubRepo})`
+        : 'Cloud JSON URL';
+      syncBannerText.textContent = `✓ Live Sync Active (${target}) — New guests automatically appear on all phones.`;
+    } else {
+      syncBanner.classList.remove('live');
+      syncBannerText.textContent = '⚠ Local-Only Mode — Added guests work only on this phone unless you use Copy Link or setup Live Cloud Sync.';
+    }
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function switchAdminTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === tabId));
+  }
+
+  document.getElementById('goShareTabBtn').addEventListener('click', () => {
+    switchAdminTab('shareTab');
+  });
+
+  async function persistAndSync(localMsg) {
+    saveState();
+    updateSyncBanner();
+    if (!hasLivePushConfig()) {
+      showAdminStatus(`${localMsg} (Saved on this device only — use "🔗 Link" or Setup Live Sync so other phones see it.)`);
+      return;
+    }
+    showAdminStatus(`${localMsg} Syncing live for all phones...`);
+    const res = await pushToRemote();
+    if (res.ok) {
+      showAdminStatus(`${localMsg} Synced live! Visitors can now search it on any phone.`);
+    } else {
+      showAdminStatus(`${localMsg} Saved locally, but live sync failed: ${res.error}`, true);
     }
   }
 
@@ -1995,6 +2531,13 @@
     });
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      pinModal.classList.remove('open');
+      adminModal.classList.remove('open');
+    }
+  });
+
   pinForm.addEventListener('submit', (e) => {
     e.preventDefault();
     if (pinInput.value === state.adminPin) {
@@ -2012,12 +2555,7 @@
 
   // Tabs
   document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.tab).classList.add('active');
-    });
+    btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
   });
 
   // Guest Form & List
@@ -2055,7 +2593,7 @@
 
   cancelEditBtn.addEventListener('click', resetGuestForm);
 
-  guestForm.addEventListener('submit', (e) => {
+  guestForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const rawName = fGuestName.value.trim().replace(/\s+/g, ' ');
     if (!rawName) return;
@@ -2075,18 +2613,19 @@
       message: fCustomMsg.value.trim()
     };
 
+    let verb = '';
     if (editIdx >= 0 && editIdx < state.guests.length) {
       state.guests[editIdx] = entry;
-      showAdminStatus(`Updated invitation for "${rawName}".`);
+      verb = `Updated "${rawName}".`;
     } else {
       state.guests.push(entry);
-      showAdminStatus(`Added "${rawName}"! Exact search now opens their personalized card.`);
+      verb = `Added "${rawName}".`;
     }
 
-    saveState();
     playSuccessSound();
     resetGuestForm();
     renderAdminGuestList();
+    await persistAndSync(verb);
   });
 
   function renderAdminGuestList() {
@@ -2141,6 +2680,23 @@
         playUnlockSound();
       });
 
+      const linkBtn = document.createElement('button');
+      linkBtn.type = 'button';
+      linkBtn.className = 'btn small';
+      linkBtn.textContent = '🔗 Link';
+      linkBtn.title = 'Copy direct invitation link for this guest';
+      linkBtn.addEventListener('click', async () => {
+        const token = encodeSharePayload({ event: state.event, guest: g });
+        const link = `${getShareBaseUrl()}?invite=${token}`;
+        const copied = await copyTextToClipboard(link);
+        if (copied) {
+          playSuccessSound();
+          showAdminStatus(`Direct invite link copied for "${g.name}"! Opening it on any phone unlocks their card.`);
+        } else {
+          window.prompt('Copy this direct invitation link:', link);
+        }
+      });
+
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn small';
@@ -2163,14 +2719,14 @@
       delBtn.type = 'button';
       delBtn.className = 'btn small danger';
       delBtn.textContent = 'Delete';
-      delBtn.addEventListener('click', () => {
+      delBtn.addEventListener('click', async () => {
         state.guests.splice(idx, 1);
-        saveState();
         renderAdminGuestList();
-        showAdminStatus(`Removed "${g.name}".`);
+        await persistAndSync(`Removed "${g.name}".`);
       });
 
       actions.appendChild(previewBtn);
+      actions.appendChild(linkBtn);
       actions.appendChild(editBtn);
       actions.appendChild(delBtn);
 
@@ -2183,7 +2739,7 @@
   adminFilter.addEventListener('input', renderAdminGuestList);
 
   // Bulk Add
-  document.getElementById('bulkAddBtn').addEventListener('click', () => {
+  document.getElementById('bulkAddBtn').addEventListener('click', async () => {
     const raw = document.getElementById('bulkInput').value;
     const defSal = document.getElementById('bulkDefaultSalutation').value.trim();
     const defRole = document.getElementById('bulkDefaultRole').value.trim();
@@ -2213,17 +2769,17 @@
       added++;
     });
 
-    saveState();
     playSuccessSound();
     renderAdminGuestList();
     document.getElementById('bulkInput').value = '';
-    showAdminStatus(`Bulk add complete: ${added} added${skipped ? `, ${skipped} duplicate(s) skipped` : ''}.`);
+    await persistAndSync(`Bulk add complete: ${added} added${skipped ? `, ${skipped} duplicate(s) skipped` : ''}.`);
   });
 
   // Event Details Form
   const eventForm = document.getElementById('eventForm');
   function populateEventForm() {
     document.getElementById('eTitle').value = state.event.title;
+    document.getElementById('eYear').value = state.event.year || '2K26';
     document.getElementById('eSubTitle').value = state.event.category;
     document.getElementById('eTagline').value = state.event.tagline;
     document.getElementById('eDate').value = state.event.date;
@@ -2233,9 +2789,10 @@
     document.getElementById('ePin').value = state.adminPin;
   }
 
-  eventForm.addEventListener('submit', (e) => {
+  eventForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     state.event.title = document.getElementById('eTitle').value.trim() || 'AURA';
+    state.event.year = document.getElementById('eYear').value.trim() || '2K26';
     state.event.category = document.getElementById('eSubTitle').value.trim() || 'FRESHERS PARTY';
     state.event.tagline = document.getElementById('eTagline').value.trim() || 'New Faces • New Dreams • A New Beginning';
     state.event.date = document.getElementById('eDate').value.trim() || 'To Be Announced';
@@ -2243,14 +2800,101 @@
     state.event.venue = document.getElementById('eVenue').value.trim() || 'To Be Announced';
     state.event.organizer = document.getElementById('eOrg').value.trim() || 'Organizing Committee';
     state.adminPin = document.getElementById('ePin').value.trim() || 'aura2026';
-    saveState();
     playSuccessSound();
     if (currentGuest) renderCard(currentGuest);
-    showAdminStatus('Event settings saved!');
+    await persistAndSync('Event settings saved!');
+  });
+
+  // Sync Controls & Share Links
+  const syncModeEl = document.getElementById('syncMode');
+  const syncGithubFields = document.getElementById('syncGithubFields');
+  const syncCloudFields = document.getElementById('syncCloudFields');
+  const syncGhOwner = document.getElementById('syncGhOwner');
+  const syncGhRepo = document.getElementById('syncGhRepo');
+  const syncGhBranch = document.getElementById('syncGhBranch');
+  const syncGhToken = document.getElementById('syncGhToken');
+  const syncCloudUrl = document.getElementById('syncCloudUrl');
+  const syncCloudHeader = document.getElementById('syncCloudHeader');
+
+  function toggleSyncFieldVisibility() {
+    const mode = syncModeEl.value;
+    syncGithubFields.style.display = mode === 'github' ? 'block' : 'none';
+    syncCloudFields.style.display = mode === 'cloud' ? 'block' : 'none';
+  }
+  syncModeEl.addEventListener('change', toggleSyncFieldVisibility);
+
+  function populateSyncForm() {
+    syncModeEl.value = state.sync.mode || 'none';
+    syncGhOwner.value = state.sync.githubOwner || '';
+    syncGhRepo.value = state.sync.githubRepo || '';
+    syncGhBranch.value = state.sync.githubBranch || 'main';
+    syncGhToken.value = secrets.githubToken || '';
+    syncCloudUrl.value = state.sync.cloudUrl || '';
+    syncCloudHeader.value = secrets.cloudHeader || '';
+    toggleSyncFieldVisibility();
+    updateSyncBanner();
+  }
+
+  document.getElementById('saveSyncBtn').addEventListener('click', async () => {
+    state.sync.mode = syncModeEl.value;
+    state.sync.githubOwner = syncGhOwner.value.trim();
+    state.sync.githubRepo = syncGhRepo.value.trim();
+    state.sync.githubBranch = syncGhBranch.value.trim() || 'main';
+    state.sync.cloudUrl = syncCloudUrl.value.trim();
+    saveSecrets({
+      githubToken: syncGhToken.value.trim(),
+      cloudHeader: syncCloudHeader.value.trim()
+    });
+    saveState();
+    updateSyncBanner();
+
+    if (state.sync.mode === 'none') {
+      showAdminStatus('Switched to Local-Only mode.');
+      return;
+    }
+    if (!hasLivePushConfig()) {
+      showAdminStatus('Please enter your GitHub Token (or Cloud URL) to enable live push.', true);
+      return;
+    }
+    showAdminStatus('Syncing guests to cloud...');
+    const res = await pushToRemote();
+    if (res.ok) {
+      playSuccessSound();
+      showAdminStatus('Live sync connected & all guests published! Visitors on any phone can search them now.');
+    } else {
+      showAdminStatus(`Sync failed: ${res.error}`, true);
+    }
+  });
+
+  document.getElementById('pullSyncBtn').addEventListener('click', async () => {
+    showAdminStatus('Checking cloud for newer guest list...');
+    const updated = await syncFromRemote();
+    populateEventForm();
+    populateSyncForm();
+    renderAdminGuestList();
+    if (updated) {
+      playSuccessSound();
+      showAdminStatus(`Pulled latest guest list (${state.guests.length} guests).`);
+    } else {
+      showAdminStatus('Already up to date with latest available data.');
+    }
+  });
+
+  document.getElementById('copyPortalLinkBtn').addEventListener('click', async () => {
+    const token = encodeSharePayload(buildPublicPayload());
+    const link = `${getShareBaseUrl()}#portal=${token}`;
+    const copied = await copyTextToClipboard(link);
+    if (copied) {
+      playSuccessSound();
+      showAdminStatus(`Live Portal Link copied (${state.guests.length} guests)! Anyone opening it gets all guests.`);
+    } else {
+      window.prompt('Copy this Live Portal Link:', link);
+    }
   });
 
   function openAdminPanel() {
     populateEventForm();
+    populateSyncForm();
     renderAdminGuestList();
     adminModal.classList.add('open');
   }
@@ -2258,10 +2902,13 @@
   // Shareable Standalone HTML Export
   document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
     const clone = document.documentElement.cloneNode(true);
+    const keepDefaultIds = new Set(['fSalutation', 'bulkDefaultSalutation']);
 
     // Clean dynamic UI state in the exported clone
     clone.querySelectorAll('input, textarea').forEach((el) => {
-      if (el.type !== 'hidden') el.removeAttribute('value');
+      if (el.type !== 'hidden' && !keepDefaultIds.has(el.id)) {
+        el.removeAttribute('value');
+      }
       if (el.tagName === 'TEXTAREA') el.textContent = '';
     });
     const cloneMsg = clone.querySelector('#message');
@@ -2285,9 +2932,16 @@
       cloneSoundBtn.setAttribute('aria-pressed', 'true');
     }
 
-    // Embed latest state safely inside #aura-data
+    // Embed latest state safely inside #aura-data (never includes private tokens)
     state.updatedAt = Date.now();
-    const safeJson = JSON.stringify(state, null, 2).replace(/<\/script/gi, '<\\/script');
+    const exportState = {
+      updatedAt: state.updatedAt,
+      adminPin: state.adminPin,
+      sync: state.sync,
+      event: state.event,
+      guests: state.guests
+    };
+    const safeJson = JSON.stringify(exportState, null, 2).replace(/<\/script/gi, '<\\/script');
     const dataScript = clone.querySelector('#aura-data');
     if (dataScript) dataScript.textContent = '\n' + safeJson + '\n';
 
@@ -2304,31 +2958,38 @@
 
   // JSON Export / Import / Reset
   document.getElementById('exportJsonBtn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(buildPublicPayload(), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'aura_2k26_guests.json';
+    a.download = 'aura-data.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showAdminStatus('JSON backup exported.');
+    showAdminStatus('JSON backup (aura-data.json) exported.');
   });
 
-  document.getElementById('importJsonInput').addEventListener('change', (e) => {
+  document.getElementById('importJsonInput').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result));
         if (!parsed || !Array.isArray(parsed.guests) || !parsed.event) {
           throw new Error('Invalid format');
         }
-        state = parsed;
-        saveState();
+        const preservedPin = state.adminPin;
+        state = ensureSyncShape({
+          updatedAt: Date.now(),
+          adminPin: parsed.adminPin || preservedPin,
+          sync: parsed.sync || state.sync,
+          event: parsed.event,
+          guests: parsed.guests
+        }, readEmbeddedData());
         populateEventForm();
+        populateSyncForm();
         renderAdminGuestList();
-        showAdminStatus(`Imported ${state.guests.length} guest(s) successfully!`);
+        await persistAndSync(`Imported ${state.guests.length} guest(s) successfully!`);
       } catch (_) {
         showAdminStatus('Invalid JSON backup file.', true);
       }
@@ -2339,9 +3000,10 @@
 
   document.getElementById('resetDataBtn').addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
-    state = cloneData(readEmbeddedData());
+    state = ensureSyncShape(cloneData(readEmbeddedData()), readEmbeddedData());
     syncHeaderText();
     populateEventForm();
+    populateSyncForm();
     renderAdminGuestList();
     showAdminStatus('Reset to embedded file data.');
   });

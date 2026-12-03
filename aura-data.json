@@ -1,0 +1,28 @@
+{
+  "updatedAt": 1700000000000,
+  "sync": {
+    "mode": "github",
+    "githubOwner": "Safiq417",
+    "githubRepo": "Template-Invite-System",
+    "githubBranch": "main",
+    "cloudUrl": ""
+  },
+  "event": {
+    "title": "AURA",
+    "year": "2K26",
+    "category": "FRESHERS PARTY",
+    "tagline": "New Faces • New Dreams • A New Beginning",
+    "date": "To Be Announced",
+    "time": "To Be Announced",
+    "venue": "College Main Auditorium",
+    "organizer": "Organizing Committee – AURA 2K26"
+  },
+  "guests": [
+    {
+      "name": "Soniya Linet Farnandes",
+      "salutation": "Respected Principal Ma’am,",
+      "role": "Chief Guest",
+      "message": "We, the students of our college, are delighted to invite you as the Chief Guest for our Freshers Party “AURA 2K26”, a vibrant celebration to welcome our new batch and mark the beginning of a new journey together."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796496839734,
+  "updatedAt": 1796496998294,
   "sync": {
     "mode": "github",
     "githubOwner": "Safiq417",
@@ -182,12 +182,6 @@
     },
     {
       "name": "Ms. Humera",
-      "salutation": "Esteemed Member,",
-      "role": "",
-      "message": ""
-    },
-    {
-      "name": "Ms. Khushi",
       "salutation": "Esteemed Member,",
       "role": "",
       "message": ""

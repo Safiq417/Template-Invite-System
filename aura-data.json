@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796538780866,
+  "updatedAt": 1796538929576,
   "sync": {
     "mode": "github",
     "githubOwner": "Safiq417",
@@ -15,7 +15,7 @@
     "date": "12/12/2026",
     "time": "10 a.m",
     "venue": "Grand Meritorious Banquet",
-    "organizer": "Student's of SINSRC"
+    "organizer": "."
   },
   "guests": [
     {

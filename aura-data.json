@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796809972610,
+  "updatedAt": 1796810068345,
   "sync": {
     "mode": "github",
     "githubOwner": "Safiq417",
@@ -205,7 +205,7 @@
       "message": ""
     },
     {
-      "name": "Dear Freshers",
+      "name": "Freshers",
       "salutation": "Dear Freshers",
       "role": "",
       "message": "\"A mentor's presence turns every new beginning into a beautiful journey of inspiration, wisdom and success.\""
